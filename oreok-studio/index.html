@@ -517,6 +517,7 @@ async function loadVideos() {
   const now = Date.now();
   videos.forEach(v => { const a = vs[v.id] || (vs[v.id] = []); const l = a[a.length - 1]; if (!l || now - l[0] > 55e3) a.push([now, v.views]); while (a.length && now - a[0][0] > 3 * 3600e3) a.shift(); });
   Object.keys(vs).forEach(k => { if (!ids.includes(k)) delete vs[k]; });
+  let pruned = false; Object.keys(ret).forEach(k => { if (!ids.includes(k)) { delete ret[k]; pruned = true; } }); if (pruned) store.set(RKEY, ret);
   store.set(VKEY, vs);
 }
 function hourGain(id) {
@@ -684,8 +685,11 @@ function goals(s) {
   };
   set("g500", "b500", "e500", s.subs, 500, "subs"); set("g1k", "b1k", "e1k", s.subs, 1000, "subs"); set("g25", "b25", null, s.views, 25000, "views");
 }
-function chart() {
+let chartSig = "";
+function chart(force) {
   if (page !== "home") return;
+  const csig = metric + "|" + daily.length + ":" + (daily.length ? daily[daily.length - 1].views : "") + "|" + samples.length + ":" + (samples.length ? samples[samples.length - 1].t : "") + "|" + !!channel;
+  if (!force && csig === chartSig) return; chartSig = csig;
   const svg = $("chart"); while (svg.firstChild) svg.removeChild(svg.firstChild);
   const W = 600, H = 170, P = 20;
   let pts;
@@ -730,8 +734,8 @@ function renderWall() {
   const wall = $("wall");
   if (!videos.length) { cardMaps.wall.clear(); wall.textContent = ""; wall.appendChild(el("div", "note", channel ? "No uploads found." : "Your Shorts show up here once you're connected.")); renderMini(); return; }
   placeCards(wall, cardMaps.wall, sorted());
-  videos.forEach(v => prevViews[v.id] = v.views);
   renderMini();
+  videos.forEach(v => prevViews[v.id] = v.views);
 }
 function placeCards(box, map, list) {
   const keep = new Set(list.map(v => v.id));
@@ -770,7 +774,7 @@ function updateCard(c, v, hotMax) {
   const vt = fmt(v.views) + " views";
   if (c.vt !== vt) {
     const pv = prevViews[v.id]; c.vt = vt; c.views.textContent = vt; c.views.className = "";
-    if (pv != null && v.views > pv) { void c.views.offsetWidth; c.views.className = "bump"; c.views.appendChild(el("span", "gain", "+" + fmt(v.views - pv))); }
+    if (pv != null && v.views > pv) { void c.views.offsetWidth; c.views.className = "bump"; const gEl = el("span", "gain", "+" + fmt(v.views - pv)); c.views.appendChild(gEl); setTimeout(() => gEl.remove(), 6000); }
   }
   c.dur.textContent = (typeOf(v) === "short" ? "" : TYPE_NAME[typeOf(v)] + " · ") + secs(v.dur);
   const set = (k, val) => { if (c.stat[k].textContent !== val) c.stat[k].textContent = val; };
@@ -782,8 +786,12 @@ function updateCard(c, v, hotMax) {
   const ft = c.res && c.res.moments[0] ? "Most swipe off at " + secs(c.res.moments[0].x * v.dur) : sch ? "" : r ? (r.pts.length ? "No big swipe-off spot" : "YouTube hasn't sent retention for this one yet") : "Loading retention…";
   if (c.foot.textContent !== ft) { c.foot.textContent = ft; c.foot.className = c.res && c.res.moments[0] ? "swipe" : "note"; }
 }
+let planSig = "";
 function renderPlan() {
-  const tb = $("plan"); tb.textContent = "";
+  const tb = $("plan");
+  const psig = videos.map(v => v.id + (v.publishAt || v.published) + v.privacy + v.title).join(",") + "|" + new Date().toDateString();
+  if (psig === planSig && tb.children.length) return; planSig = psig;
+  tb.textContent = "";
   const now = Date.now(), soon = videos.filter(v => new Date(v.publishAt || v.published).getTime() > now - 3 * 864e5).sort((a, b) => new Date(a.publishAt || a.published) - new Date(b.publishAt || b.published));
   let clash = 0;
   soon.forEach(v => {
@@ -840,7 +848,7 @@ function openDetail(id) {
   $("dNote").textContent = "Red dashed lines show where people swipe away. Hover to see how many are still watching at each second, or press Play to watch the Short with the lines. Retention updates about once a day.";
   $("dStudio").href = "https://studio.youtube.com/video/" + id + "/analytics/tab-overview/period-default";
   $("dWatchLink").href = vt === "short" ? "https://www.youtube.com/shorts/" + id : "https://www.youtube.com/watch?v=" + id;
-  $("drawer").classList.add("open"); $("dClose").focus();
+  if (!$("drawer").classList.contains("open")) { $("drawer").classList.add("open"); $("dClose").focus(); }
   if (!r) loadRetention(id).then(() => { if (openId === id) openDetail(id); renderWall(); }).catch(() => {});
 }
 let player = null, playTimer = null, ytApi = null;
@@ -923,7 +931,7 @@ $("drawer").addEventListener("click", e => { if (e.target === $("drawer")) close
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
 document.querySelectorAll("[data-t]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === wallType); b.addEventListener("click", () => { wallType = b.dataset.t; store.set("oreokStudio.wallType", wallType); document.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }); });
 document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { sortBy = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }));
-document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { metric = b.dataset.m; document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); chart(); }));
+document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { metric = b.dataset.m; document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); chart(true); }));
 
 // ---------------- live loop ----------------
 function status(txt, cls) { $("liveTxt").textContent = txt; $("dot").className = "dot" + (cls ? " " + cls : ""); }
@@ -1027,7 +1035,7 @@ function show(p) {
   page = p; store.set("oreokStudio.page", p);
   document.querySelectorAll(".page").forEach(x => x.hidden = x.dataset.page !== p);
   document.querySelectorAll(".nav button").forEach(b => { if (b.dataset.p === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (p === "home" || p === "analytics") chart();
+  if (p === "home") chart(true);
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => show(b.dataset.p)));
@@ -1073,8 +1081,13 @@ $("diagBtn").addEventListener("click", async () => {
 });
 
 // ---------------- best Shorts board ----------------
-function renderBoard() {
-  const tb = $("board"); tb.textContent = "";
+let boardSig = "", boardViews = new Map();
+function renderBoard(force) {
+  const tb = $("board");
+  const sig = boardType + boardBy + "|" + videos.map(v => v.id + ":" + (boardBy === "views" ? Math.round(v.views / 50) : "") + ":" + (an[v.id] ? an[v.id].views + "/" + an[v.id].subscribersGained : "")).join(",");
+  if (!force && sig === boardSig && tb.children.length) { videos.forEach(v => { const c = boardViews.get(v.id); if (c) c.textContent = fmt(v.views); }); return; }
+  boardSig = sig; boardViews.clear();
+  tb.textContent = "";
   const rows = videos.filter(v => v.privacy !== "private" && typeOf(v) === boardType && an[v.id] && an[v.id].views >= 10).map(v => {
     const a = an[v.id]; return { v, a, watched: a.averageViewPercentage, stay: a.engagedViews != null && a.views ? a.engagedViews / a.views : null, subs: a.views ? (a.subscribersGained || 0) / a.views * 1000 : 0 };
   });
@@ -1085,7 +1098,7 @@ function renderBoard() {
     tr.appendChild(el("td", "mono rank", String(i + 1)));
     const tdi = el("td", "bthumb"); const box = el("div", "bimg" + (boardType === "short" ? " tall" : "")); box.appendChild(thumbImg(r.v)); tdi.appendChild(box); tr.appendChild(tdi);
     const tdt = el("td", "btitle"); tdt.appendChild(el("b", "", r.v.title)); tdt.appendChild(el("span", "note", new Date(r.v.publishAt || r.v.published).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) + " · " + secs(r.v.dur))); tr.appendChild(tdt);
-    tr.appendChild(el("td", "mono", fmt(r.v.views)));
+    const vc = el("td", "mono", fmt(r.v.views)); boardViews.set(r.v.id, vc); tr.appendChild(vc);
     tr.appendChild(el("td", "mono", r.watched != null ? Math.round(r.watched) + "%" : "—"));
     tr.appendChild(el("td", "mono", r.a.averageViewDuration != null ? secs(r.a.averageViewDuration) : "—"));
     tr.appendChild(el("td", "mono", r.stay != null ? pct(r.stay) : "—"));

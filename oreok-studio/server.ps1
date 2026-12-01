@@ -17,7 +17,12 @@ function Get-Version { try { return [int](Get-Content (Join-Path $Dir 'version.t
 $script:Version = Get-Version
 $script:UpdMsg = ''
 
-function Log($m) { try { Add-Content -Path $LogPath -Value ((Get-Date).ToString('s') + ' ' + $m) } catch {} }
+function Log($m) {
+  try {
+    if ((Test-Path $LogPath) -and (Get-Item $LogPath).Length -gt 512KB) { $keep = Get-Content $LogPath -Tail 500; Set-Content -Path $LogPath -Value $keep -Encoding ASCII }   # keep the log small
+    Add-Content -Path $LogPath -Value ((Get-Date).ToString('s') + ' ' + $m)
+  } catch {}
+}
 function Load-Cfg {
   $c = @{ clientId = $DefaultCid; clientSecret = ''; refreshToken = '' }
   if (Test-Path $CfgPath) {
