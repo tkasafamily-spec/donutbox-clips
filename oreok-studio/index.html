@@ -323,6 +323,8 @@ img{-webkit-user-drag:none;user-select:none}
 #dTimeline .lbl{fill:#fff;font:800 14px var(--body)}
 .legend{color:#cfcfcf}
 .note{color:#bdbdbd}
+.goal .note .gline{display:block;margin-top:3px;font-weight:700}
+.goal .note .gline.ok{color:#3ddc84} .goal .note .gline.no{color:#ffb84d}
 /* chart extras */
 .chart .typ{font:700 11px var(--body);fill:#9a9a9a;letter-spacing:.04em;text-transform:uppercase}
 .chartwrap.loading::after{content:"";position:absolute;inset:14px 12px 34px 52px;border-radius:10px;background:linear-gradient(90deg,#262626 25%,#303030 50%,#262626 75%);background-size:200% 100%;animation:shim 1.2s infinite linear}
@@ -902,14 +904,38 @@ function rate(key) {
   if (key === "subs" && daily.length) { const n = daily.reduce((s, r) => s + (r.subscribersGained || 0) - (r.subscribersLost || 0), 0); return n / daily.length; }
   return null;
 }
+// subscribers per day: YouTube Analytics' real net subs over the last 28 days (not just while the app was open)
+function subsPerDay() {
+  const d = (dailyAll.length ? dailyAll : daily).slice(-28);
+  if (d.length >= 7) return { r: d.reduce((a, r) => a + (r.subscribersGained || 0) - (r.subscribersLost || 0), 0) / d.length, src: "last " + d.length + " days" };
+  const r = rate("subs"); return r != null ? { r, src: "recent" } : null;
+}
 function goals(s) {
-  const set = (id, bar, eta, cur, target, key) => {
-    $(id).textContent = fmt(cur) + " / " + fmt(target); $(bar).style.width = Math.min(100, cur / target * 100) + "%";
-    if (!eta) return; if (cur >= target) { $(eta).textContent = "Goal reached!"; return; }
-    const r = rate(key);
-    $(eta).textContent = r && r > 0 ? fmt(target - cur) + " to go · about " + Math.ceil((target - cur) / r) + " days at your pace (" + r.toFixed(1) + "/day)" : fmt(target - cur) + " to go";
-  };
-  set("g500", "b500", "e500", s.subs, 500, "subs"); set("g1k", "b1k", "e1k", s.subs, 1000, "subs"); set("g25", "b25", null, s.views, 25000, "views");
+  const dayMs = 864e5, now = new Date(), eoy = new Date(now.getFullYear() + 1, 0, 1), left = Math.max(1, Math.ceil((eoy - now) / dayMs));
+  const when = n => new Date(Date.now() + n * dayMs).toLocaleDateString([], { day: "numeric", month: "short" });
+  const sp = subsPerDay();
+  const bar = (id, b, cur, target) => { $(id).textContent = fmt(cur) + " / " + fmt(target); $(b).style.width = Math.min(100, cur / target * 100) + "%"; };
+  // 500
+  bar("g500", "b500", s.subs, 500);
+  if (s.subs >= 500) $("e500").textContent = "Goal reached! 🎉";
+  else { const need = 500 - s.subs; $("e500").textContent = fmt(need) + " to go" + (sp && sp.r > 0 ? " · at " + sp.r.toFixed(1) + " a day you'll hit it in about " + Math.ceil(need / sp.r) + " days (" + when(Math.ceil(need / sp.r)) + ")" : ""); }
+  // 1,000 by the end of the year
+  bar("g1k", "b1k", s.subs, 1000);
+  const e = $("e1k"); e.textContent = "";
+  if (s.subs >= 1000) e.textContent = "Goal reached! 🎉";
+  else {
+    const need = 1000 - s.subs, perDay = need / left;
+    e.append(el("span", "", fmt(need) + " to go · " + left + " day" + (left > 1 ? "s" : "") + " left this year · you need " + (perDay >= 10 ? Math.ceil(perDay) : perDay.toFixed(1)) + " a day"));
+    if (sp && sp.r > 0) {
+      const days = Math.ceil(need / sp.r), ok = days <= left, endAt = Math.round(s.subs + sp.r * left);
+      const l2 = el("span", "gline " + (ok ? "ok" : "no"), "Getting " + sp.r.toFixed(1) + " a day (" + sp.src + "): " + (ok ? "✅ you'll hit 1K around " + when(days) : "❌ about " + fmt(endAt) + " by Dec 31 · 1K in ~" + days + " days (" + new Date(Date.now() + days * dayMs).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) + ")"));
+      e.append(l2);
+    } else if (sp) e.append(el("span", "gline no", "Not gaining subs right now (" + sp.src + ")"));
+  }
+  // views: next milestone once 25K is passed
+  const steps = [25e3, 50e3, 100e3, 250e3, 500e3, 1e6, 2.5e6, 5e6, 1e7], vt = steps.find(x => x > s.views) || s.views * 2;
+  const gl = $("g25").closest(".goal").querySelector(".gr span"); if (gl) gl.textContent = fmt(vt) + " total views";
+  bar("g25", "b25", s.views, vt);
 }
 let liveFallback = false, chartSig = "", homeK = store.get("oreokStudio.homeK", "views"), range = store.get("oreokStudio.range", "28");
 const CHART = {
