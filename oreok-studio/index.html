@@ -355,7 +355,6 @@ img{-webkit-user-drag:none;user-select:none}
 .aibox{display:grid;gap:10px;align-content:start}
 .aibox .al{font-weight:800;font-size:14px;color:#cfcfcf}
 textarea{background:#121212;border:1px solid #3a3a3a;color:#fff;border-radius:10px;padding:10px 12px;font:600 15px var(--body);resize:vertical;width:100%}
-#aiSave,#aiClear{white-space:nowrap;flex:none}
 .btn.big2{padding:12px 18px;font-size:15.5px;font-weight:800;justify-self:start}
 .aiout{font-size:15.5px;line-height:1.55;font-weight:500;display:grid;gap:6px}
 .aiout h3{font-size:18px;font-weight:900;margin:10px 0 2px}
@@ -364,6 +363,30 @@ textarea{background:#121212;border:1px solid #3a3a3a;color:#fff;border-radius:10
 .aiout .cur::after{content:"▍";animation:blink 1s steps(2) infinite;color:#3ea6ff}
 @keyframes blink{50%{opacity:0}}
 @media (max-width:860px){.mtabs{grid-template-columns:1fr}.mstats{grid-template-columns:1fr 1fr}}
+/* AI chat */
+.linkbtn{background:none;border:0;color:#3ea6ff;font:inherit;font-weight:700;cursor:pointer;padding:0}
+.aisetup .steps{margin:4px 0 10px 20px;display:grid;gap:8px;font-size:15px;font-weight:600;line-height:1.5}
+.aisetup .steps .btn{margin-left:8px;padding:4px 12px}
+.keyrow{gap:8px;flex-wrap:nowrap}.keyrow .btn{flex:none}
+.chat{display:grid;gap:12px}
+.msgs{display:grid;gap:14px;align-content:start;min-height:280px;max-height:calc(100vh - 360px);overflow-y:auto;padding:4px 4px 4px 0;scrollbar-width:thin}
+.msg{max-width:min(820px,92%);padding:12px 16px;border-radius:18px;font-size:15.5px;line-height:1.55;font-weight:500;white-space:normal;user-select:text;-webkit-user-select:text}
+.msg.me{justify-self:end;background:#3ea6ff;color:#06121f;font-weight:700;border-bottom-right-radius:6px;white-space:pre-wrap}
+.msg.bot{justify-self:start;background:#2a2a2a;border-bottom-left-radius:6px;display:grid;gap:6px}
+.msg.bot h3{font-size:17px;font-weight:900;margin:8px 0 0}
+.msg.bot ul{margin:0;padding-left:20px}
+.msg.bot b{font-weight:800}
+.msg.sys{justify-self:center;background:transparent;color:#bdbdbd;font-size:14px;text-align:center}
+.msg .mact{display:flex;gap:6px;margin-top:4px}.msg .mact button{background:#3a3a3a;border:0;color:#ddd;border-radius:999px;padding:3px 10px;font:700 12.5px var(--body);cursor:pointer}
+.msg .cur::after,.msg.cur::after{content:"▍";animation:blink 1s steps(2) infinite;color:#3ea6ff}
+@keyframes blink{50%{opacity:0}}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip2{background:#2e2e2e;border:0;color:#f1f1f1;border-radius:999px;padding:8px 14px;font:700 14px var(--body);cursor:pointer}.chip2:hover{background:#3a3a3a}
+.composer{display:flex;gap:8px;align-items:flex-end;background:#121212;border:1px solid #3a3a3a;border-radius:22px;padding:6px 6px 6px 16px}
+.composer textarea{border:0;background:transparent;padding:8px 0;max-height:180px;resize:none;font:600 15.5px var(--body)}
+.composer textarea:focus{outline:none}
+.composer .btn{width:42px;height:42px;padding:0;border-radius:50%;font:900 22px/1 var(--body);flex:none;display:grid;place-items:center;color:#0f0f0f}
+.composer .btn:disabled{opacity:.4}
 /* chart extras */
 .chart .typ{font:700 11px var(--body);fill:#9a9a9a;letter-spacing:.04em;text-transform:uppercase}
 .chartwrap.loading::after{content:"";position:absolute;inset:14px 12px 34px 52px;border-radius:10px;background:linear-gradient(90deg,#262626 25%,#303030 50%,#262626 75%);background-size:200% 100%;animation:shim 1.2s infinite linear}
@@ -521,37 +544,28 @@ textarea{background:#121212;border:1px solid #3a3a3a;color:#fff;border-radius:10
     </section>
 
     <section class="page" data-page="ai" hidden>
-      <div class="mhead"><button class="btn" id="aBack" type="button">← Back</button><h1>AI helper</h1><span class="sub">Writes Short scripts and reviews your uploads using your real stats</span></div>
-      <div class="grid2 even">
-        <section class="card aibox">
-          <h2>✍️ Write a script</h2>
-          <label class="al" for="aiTopic">What's the Short about?</label>
-          <textarea id="aiTopic" rows="3" placeholder="e.g. I found a hidden elytra stash in someone's base on DonutSMP"></textarea>
-          <div class="al">Length</div>
-          <div class="tabs" id="aiLen"><button class="tab" data-al="30" aria-pressed="false">30 sec</button><button class="tab" data-al="45" aria-pressed="true">45 sec</button><button class="tab" data-al="60" aria-pressed="false">60 sec</button></div>
-          <div class="al">Style</div>
-          <div class="tabs" id="aiStyle"><button class="tab" data-as="hype" aria-pressed="true">Hype</button><button class="tab" data-as="funny" aria-pressed="false">Funny</button><button class="tab" data-as="story" aria-pressed="false">Story</button><button class="tab" data-as="tutorial" aria-pressed="false">How-to</button></div>
-          <button class="btn primary big2" id="aiScript" type="button">✨ Write my script</button>
-        </section>
-        <section class="card aibox">
-          <h2>🔍 Review my content</h2>
-          <label class="al" for="aiPick">Pick an upload</label>
-          <select id="aiPick"></select>
-          <button class="btn primary big2" id="aiReview" type="button">🔍 Review this upload</button>
-          <button class="btn big2" id="aiChannel" type="button">📊 Review my last 10 uploads</button>
-          <div class="note">It looks at views, how long people watch, where they swipe away and where viewers come from, then tells you what to fix.</div>
-        </section>
-      </div>
-      <section class="card" id="aiOutCard" hidden>
-        <h2 id="aiOutH">Result <button class="btn" id="aiCopy" type="button">📋 Copy</button></h2>
-        <div class="aiout" id="aiOut"></div>
-        <div class="note" id="aiMsg"></div>
+      <div class="mhead"><button class="btn" id="aBack" type="button">← Back</button><h1>✨ AI</h1><span class="sub">Chat with Claude about your channel. It can see all your stats.</span><button class="btn" id="aiNew" type="button" style="margin-left:auto">＋ New chat</button></div>
+      <section class="card aisetup" id="aiSetup" hidden>
+        <h2>Connect Claude (one time)</h2>
+        <ol class="steps">
+          <li>Open <b>console.anthropic.com</b>, sign in, then go to <b>API keys</b> and press <b>Create key</b>. <button class="btn" id="aiConsole" type="button">Open it</button></li>
+          <li>Add a few dollars of credit under <b>Billing</b>. Each answer costs about 1–3 cents.</li>
+          <li>Copy the key (starts with <b>sk-ant-</b>), paste it here and press Save.</li>
+        </ol>
+        <div class="row keyrow"><input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-…"><button class="btn primary" id="aiSave" type="button">Save</button></div>
+        <div class="note" id="aiKeyMsg">The key stays on this computer only. (Anthropic doesn't let a normal Claude subscription plug into other apps, so a key is the only way to have Claude inside here.)</div>
       </section>
-      <section class="card">
-        <h2>How the AI runs</h2>
-        <div class="note" id="aiHow"></div>
-        <div class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="aiKey" type="password" autocomplete="off" placeholder="Optional: Anthropic API key (sk-ant-…)"><button class="btn" id="aiSave" type="button">Save key</button><button class="btn" id="aiClear" type="button">Remove</button></div>
-        <div class="note" id="aiKeyMsg"></div>
+      <section class="card chat">
+        <div class="msgs" id="aiMsgs"></div>
+        <div class="chips" id="aiChips">
+          <button class="chip2" data-q="script" type="button">✍️ Write me a Short script</button>
+          <button class="chip2" data-q="newest" type="button">🔍 Review my newest upload</button>
+          <button class="chip2" data-q="channel" type="button">📊 How's my channel doing?</button>
+          <button class="chip2" data-q="1k" type="button">🎯 How do I hit 1K by Dec 31?</button>
+          <button class="chip2" data-q="ideas" type="button">💡 5 Short ideas that fit my channel</button>
+        </div>
+        <div class="composer"><textarea id="aiIn" rows="1" placeholder="Ask anything… (Enter to send, Shift+Enter for a new line)"></textarea><button class="btn primary" id="aiSend" type="button" aria-label="Send">↑</button></div>
+        <div class="note" id="aiFoot"></div>
       </section>
     </section>
 
@@ -673,7 +687,7 @@ textarea{background:#121212;border:1px solid #3a3a3a;color:#fff;border-radius:10
         <img class="vthumb" id="dThumb" alt="">
         <div class="vtitle"><h1 id="dTitle">Upload</h1><div class="sub" id="dSub"></div></div>
       </div>
-      <div class="row"><a class="btn" id="dWatchLink" target="_blank" rel="noopener">▶ Watch on YouTube</a><a class="btn" id="dStudio" target="_blank" rel="noopener">Open in YouTube Studio</a><a class="btn" id="dStudioRet" target="_blank" rel="noopener">Swipe graph in Studio</a></div>
+      <div class="row"><a class="btn" id="dWatchLink" target="_blank" rel="noopener">▶ Watch on YouTube</a><a class="btn" id="dStudio" target="_blank" rel="noopener">Open in YouTube Studio</a><a class="btn" id="dStudioRet" target="_blank" rel="noopener">Swipe graph in Studio</a><button class="btn primary" id="dAsk" type="button">✨ Ask AI about this</button></div>
       <div class="sgrid" id="dStats"></div>
       <section class="card">
         <h2><span id="vChartTitle">Views</span>
@@ -1153,7 +1167,8 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
     const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
     svg.appendChild(sv("path", { d: d + ` L${X(n - 1)} ${Y(0)} L${X(0)} ${Y(0)} Z`, fill: "url(#" + svgId + "f)" }));
     const ln = sv("path", { d, fill: "none", stroke: "#3ea6ff", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round", class: "draw" }); svg.appendChild(ln);
-    try { const len = ln.getTotalLength(); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; requestAnimationFrame(() => { ln.style.transition = "stroke-dashoffset .7s ease-out"; ln.style.strokeDashoffset = 0; }); setTimeout(() => { ln.style.strokeDasharray = "none"; }, 900); } catch (e) {}
+    const animKey = k + "|" + rng; drawChart._last = drawChart._last || {};
+    if (drawChart._last[svgId] !== animKey) try { drawChart._last[svgId] = animKey; const len = ln.getTotalLength(); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; requestAnimationFrame(() => { ln.style.transition = "stroke-dashoffset .7s ease-out"; ln.style.strokeDashoffset = 0; }); setTimeout(() => { ln.style.strokeDasharray = "none"; }, 900); } catch (e) {}
   }
   // x-axis dates
   const lab = t => data.hourly ? new Date(t).toLocaleTimeString([], { hour: "numeric" }) : live ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : new Date(t).toLocaleDateString([], { day: "numeric", month: "short" });
@@ -1601,7 +1616,7 @@ function renderMetric(force) {
   let r = mRange === "live" && !hasLive ? "28" : mRange, fb = false;
   if (r === "live" && chartData(mKey(m, r), "live").pts.length < (m === "views" ? 1 : 2) && dailyAll.length > 1) { r = "7"; fb = true; }
   const n = r === "live" ? 7 : +r;
-  const sig = m + r + "|" + Object.values(vs).reduce((a, x) => a + x.length, 0) + "|" + dailyAll.length + ":" + (dailyAll.length ? dailyAll[dailyAll.length - 1].views : "") + "|" + samples.length + "|" + !!channel + "|" + ((mTopCache[n] || {}).t || 0);
+  const sig = m + r + "|" + (r === "live" ? Object.values(vs).reduce((a, x) => a + x.length, 0) + ":" + samples.length : "") + "|" + dailyAll.length + ":" + (dailyAll.length ? dailyAll[dailyAll.length - 1].views : "") + "|" + !!channel + "|" + ((mTopCache[n] || {}).t || 0);
   if (!force && sig === mSig) return; mSig = sig;
   $("mTitle").textContent = MT[m].title;
   // the 3 big tabs (like Studio's analytics overview)
@@ -1705,22 +1720,97 @@ function drawGoalChart() {
   $("gNote").textContent = channel.subs >= target ? "You did it! 🎉" : "You have " + fmt(channel.subs) + ". You need " + fmt(target - channel.subs) + " more in " + left + " days = " + (need >= 10 ? Math.ceil(need) : need.toFixed(1)) + " a day. You're getting " + rate.toFixed(1) + " a day (" + (sp ? sp.src : "recent") + "), so " + (endPace >= target ? "you'll make it ✅" : "you'd end the year around " + fmt(Math.round(endPace)) + ". You need about " + Math.max(1, Math.round(need / Math.max(.1, rate) * 10) / 10) + "× more subs a day.");
 }
 
-// ---------------- AI helper: writes scripts + reviews uploads ----------------
-const AIKEY = "oreokStudio.aiKey"; let aiLen = "45", aiStyle = "hype", aiBusy = false, aiCtl = null;
-document.querySelectorAll("[data-al]").forEach(b => b.addEventListener("click", () => { aiLen = b.dataset.al; document.querySelectorAll("[data-al]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
-document.querySelectorAll("[data-as]").forEach(b => b.addEventListener("click", () => { aiStyle = b.dataset.as; document.querySelectorAll("[data-as]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+// ---------------- AI chat (Claude inside the app) ----------------
+const AIKEY = "oreokStudio.aiKey", ACHAT = "oreokStudio.aiChat"; let aiBusy = false, aiCtl = null;
+let chat = (() => { try { const c = JSON.parse(localStorage.getItem(ACHAT) || "[]"); return Array.isArray(c) ? c.slice(-40) : []; } catch (e) { return []; } })();
+function saveChat() { try { localStorage.setItem(ACHAT, JSON.stringify(chat.slice(-40))); } catch (e) {} }
 function aiKey() { try { return localStorage.getItem(AIKEY) || ""; } catch (e) { return ""; } }
 function renderAI() {
-  const sel = $("aiPick"), keep = sel.value; sel.textContent = "";
-  videos.filter(v => v.privacy !== "private").slice().sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 60).forEach(v => { const o = el("option", "", (typeOf(v) === "short" ? "📱 " : typeOf(v) === "live" ? "🔴 " : "🎬 ") + v.title + " · " + fmt(v.views) + " views"); o.value = v.id; sel.appendChild(o); });
-  if (!sel.options.length) { const o = el("option", "", channel ? "Loading your uploads…" : "Connect to YouTube first"); o.value = ""; sel.appendChild(o); }
-  if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
-  const k = aiKey();
-  $("aiHow").textContent = k ? "Runs right here in the app with your Anthropic API key (saved only on this computer)." : "Free way (no key): the buttons open Claude in your browser with your real stats already filled in, using your Claude account. If the box is empty, press Ctrl+V. Want answers right inside this app instead? Paste an Anthropic API key below (from console.anthropic.com, it costs a little each time).";
-  $("aiKey").value = ""; $("aiKey").placeholder = k ? "Key saved ✓ (" + k.slice(0, 10) + "…)" : "Optional: Anthropic API key (sk-ant-…)"; $("aiClear").hidden = !k;
+  const k = aiKey(); $("aiSetup").hidden = !!k;
+  const f = $("aiFoot"); f.textContent = "";
+  if (k) { f.append("Claude · sees your channel stats · key saved on this computer · "); const ch = el("button", "linkbtn", "Change key"); ch.type = "button"; ch.onclick = () => { $("aiSetup").hidden = false; $("aiKey").focus(); }; f.appendChild(ch); }
+  $("aiChips").hidden = chat.length > 0;
+  drawChat(); setTimeout(() => $("aiIn").focus(), 50);
 }
-$("aiSave").addEventListener("click", () => { const v = $("aiKey").value.trim(); if (!/^sk-ant-/.test(v)) { $("aiKeyMsg").textContent = "That doesn't look like an Anthropic key (they start with sk-ant-)."; return; } try { localStorage.setItem(AIKEY, v); } catch (e) {} $("aiKeyMsg").textContent = "Saved. The AI now runs inside the app."; renderAI(); });
-$("aiClear").addEventListener("click", () => { try { localStorage.removeItem(AIKEY); } catch (e) {} $("aiKeyMsg").textContent = "Key removed."; renderAI(); });
+function drawChat(live) {
+  const box = $("aiMsgs"), atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80; box.textContent = "";
+  if (!chat.length) box.appendChild(el("div", "msg sys", "Hey! I'm Claude. I can see your uploads, views, watch time, swipe-offs and subs. Ask me anything, or tap an idea below."));
+  chat.forEach((m, i) => {
+    if (m.role === "user") { box.appendChild(el("div", "msg me", m.show || m.content)); return; }
+    const d = el("div", "msg bot"); mdInto(d, m.content || "", live && i === chat.length - 1);
+    if (!m.content && live && i === chat.length - 1) d.classList.add("cur");
+    if (m.content && !(live && i === chat.length - 1)) { const a = el("div", "mact"), cp = el("button", "", "📋 Copy"); cp.type = "button"; cp.onclick = async () => { try { await navigator.clipboard.writeText(m.content); cp.textContent = "✓ Copied"; } catch (e) { cp.textContent = "Couldn't copy"; } setTimeout(() => cp.textContent = "📋 Copy", 1500); }; a.appendChild(cp); d.appendChild(a); }
+    box.appendChild(d);
+  });
+  if (atBottom || live !== undefined) box.scrollTop = box.scrollHeight;
+}
+function sysMsg(text) { const d = el("div", "msg sys", text); $("aiMsgs").appendChild(d); $("aiMsgs").scrollTop = 1e9; }
+function aiSystem() {
+  const all = videos.filter(v => v.privacy === "public").slice().sort((a, b) => new Date(b.published) - new Date(a.published));
+  const d28 = dailyAll.slice(-28), sum = f => d28.reduce((a, r) => a + (r[f] || 0), 0);
+  return "You are Claude, built into \"oreok Studio\", a YouTube stats app for oreok, a young Minecraft creator who makes YouTube Shorts about the DonutSMP server. Talk like a friendly coach: simple words, short sentences, no long intros, use the real numbers. Keep answers short unless asked for a script or detail. Use ## headings and - bullets when it helps. When writing scripts use timestamped lines (VO / ON SCREEN / SHOT), a hook in the first 2 seconds and an ending that loops.\n\nToday: " + new Date().toDateString() + ". YouTube Analytics numbers run about 2 days behind; view counts are live.\n\n" + aiContext() +
+    (d28.length ? "\nLAST 28 DAYS: " + fmt(sum("views")) + " views, " + fmt(Math.round(sum("estimatedMinutesWatched") / 60)) + " watch hours, +" + fmt(sum("subscribersGained")) + " / -" + fmt(sum("subscribersLost")) + " subs." : "") +
+    "\nALL RECENT UPLOADS (newest first):\n" + all.slice(0, 40).map(v => "- " + vStats(v)).join("\n");
+}
+async function aiAsk(content, show) {
+  if (aiBusy) return; content = (content || "").trim(); if (!content) return;
+  const key = aiKey();
+  chat.push({ role: "user", content, show: show || "" }); $("aiChips").hidden = true; drawChat(true); saveChat();
+  if (!key) { sysMsg("Connect Claude first (the box at the top), then press ➤ again. Your message is saved."); chat.pop(); $("aiIn").value = show ? $("aiIn").value : content; saveChat(); $("aiSetup").hidden = false; $("aiKey").focus(); return; }
+  aiBusy = true; $("aiSend").disabled = true;
+  const bot = { role: "assistant", content: "" }; chat.push(bot); drawChat(true);
+  const msgs = chat.slice(0, -1).slice(-20).map(m => ({ role: m.role, content: m.content })).filter(m => m.content);
+  while (msgs.length && msgs[0].role !== "user") msgs.shift();
+  try {
+    let ok = false;
+    for (const model of ["claude-sonnet-5-5", "claude-sonnet-4-5"]) {
+      aiCtl = new AbortController(); const tm = setTimeout(() => aiCtl.abort(), 120000);
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: aiCtl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: 2000, stream: true, system: aiSystem(), messages: msgs }) });
+      if (r.status === 404) { clearTimeout(tm); continue; }
+      if (!r.ok) { clearTimeout(tm); let j = null; try { j = await r.json(); } catch (e) {} const m2 = (j && j.error && j.error.message) || ("HTTP " + r.status); const er = new Error(r.status === 401 ? "That key didn't work. Paste it again at the top." : r.status === 429 ? "Too many messages right now. Wait a minute." : r.status === 529 || r.status >= 500 ? "Claude is busy right now. Try again in a moment." : /credit|balance/i.test(m2) ? "Your Anthropic account is out of credit (console.anthropic.com → Billing)." : m2); er.code = r.status; throw er; }
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", last = 0;
+      while (true) {
+        const { done, value } = await rd.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) {
+          const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line.startsWith("data:")) continue;
+          let ev = null; try { ev = JSON.parse(line.slice(5)); } catch (e) { continue; }
+          if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) bot.content += ev.delta.text;
+          if (ev.type === "error") throw new Error((ev.error && ev.error.message) || "Claude had a problem. Try again.");
+        }
+        if (Date.now() - last > 70) { drawChat(true); last = Date.now(); }
+      }
+      clearTimeout(tm); ok = true; break;
+    }
+    if (!ok) throw new Error("This key can't use Claude Sonnet. Check your Anthropic account.");
+    if (!bot.content) throw new Error("No answer came back. Try again.");
+  } catch (e) {
+    if (!bot.content) chat.pop();
+    if (e.code === 401) { try { localStorage.removeItem(AIKEY); } catch (e2) {} $("aiSetup").hidden = false; }
+    drawChat(false); sysMsg("⚠️ " + (e.name === "AbortError" ? "Claude took too long. Try again." : e.message || "Something went wrong."));
+    if (!bot.content && chat.length && chat[chat.length - 1].role === "user") { const u = chat.pop(); if (!$("aiIn").value) $("aiIn").value = u.show ? "" : u.content; }
+  }
+  aiBusy = false; $("aiSend").disabled = false; saveChat(); drawChat(false); $("aiIn").focus();
+}
+function sendBox() { const t = $("aiIn").value; if (!t.trim() || aiBusy) return; $("aiIn").value = ""; growBox(); aiAsk(t); }
+function growBox() { const t = $("aiIn"); t.style.height = "auto"; t.style.height = Math.min(180, t.scrollHeight) + "px"; }
+$("aiSend").addEventListener("click", sendBox);
+$("aiIn").addEventListener("input", growBox);
+$("aiIn").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendBox(); } });
+$("aiNew").addEventListener("click", () => { if (aiCtl && aiBusy) aiCtl.abort(); chat = []; saveChat(); renderAI(); });
+$("aiConsole").addEventListener("click", () => window.open("https://console.anthropic.com/settings/keys", "_blank", "noopener"));
+$("aiSave").addEventListener("click", () => { const v = $("aiKey").value.trim(); if (!/^sk-ant-/.test(v)) { $("aiKeyMsg").textContent = "That doesn't look right. Anthropic keys start with sk-ant-"; return; } try { localStorage.setItem(AIKEY, v); } catch (e) {} $("aiKey").value = ""; renderAI(); sysMsg("✅ Connected! Ask me anything."); if ($("aiIn").value.trim()) sendBox(); });
+$("aiKey").addEventListener("keydown", e => { if (e.key === "Enter") $("aiSave").click(); });
+document.querySelectorAll("[data-q]").forEach(b => b.addEventListener("click", async () => {
+  const q2 = b.dataset.q;
+  if (q2 === "script") { $("aiIn").value = "Write me a 45-second Short script about: "; growBox(); $("aiIn").focus(); return; }
+  if (q2 === "newest") { const v = videos.filter(x => x.privacy === "public").sort((a, c) => new Date(c.published) - new Date(a.published))[0]; if (!v) return; const p2 = await promptReview(v.id); aiAsk(p2, "Review my newest upload: " + v.title); return; }
+  if (q2 === "channel") { aiAsk(promptChannel(), "How's my channel doing? Look at my last 10 uploads."); return; }
+  if (q2 === "1k") { const sp = subsPerDay(); aiAsk("I have " + (channel ? channel.subs : "?") + " subscribers and want 1,000 by Dec 31. I'm getting about " + (sp ? sp.r.toFixed(1) : "?") + " a day. Be honest: can I make it, and give me a plan for the days left (what to post, how often, which kinds of Shorts work best for me)."); return; }
+  if (q2 === "ideas") aiAsk("Give me 5 Short ideas that fit my channel, based on what's worked best. For each: a title, the hook (first 2 seconds), and why it should work.");
+}));
+// ask about one upload straight from its page
+function askAboutVideo(id) { if (!SUBP.includes(page) || page === "video") subFrom = page === "video" ? navPage : page; const v = videos.find(x => x.id === id); show("ai"); promptReview(id).then(p2 => { if (p2) aiAsk(p2, "Review this upload: " + (v ? v.title : id)); }); }
 function vStats(v) {
   const a = an[v.id] || {}, sw = a.views && a.engagedViews != null ? Math.max(0, 1 - a.engagedViews / a.views) : null;
   const parts = [typeOf(v) + ", " + secs(v.dur) + " long", fmt(v.views) + " views", fmt(v.likes) + " likes", fmt(v.comments) + " comments", "posted " + new Date(v.published).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })];
@@ -1739,13 +1829,6 @@ function aiContext() {
     (avgPct != null ? "Channel average for Shorts: " + avgPct + "% of the Short watched" + (avgSw != null ? ", " + avgSw + "% swipe away early" : "") + ".\n" : "") +
     "BEST UPLOADS:\n" + top.map(v => "- " + vStats(v)).join("\n") + "\nNEWEST UPLOADS:\n" + recent.map(v => "- " + vStats(v)).join("\n");
 }
-function promptScript() {
-  const topic = $("aiTopic").value.trim();
-  if (!topic) { $("aiTopic").focus(); $("aiTopic").placeholder = "Type what the Short is about first 👆"; return null; }
-  const style = { hype: "hype and fast, big energy", funny: "funny, with a joke or twist", story: "a mini story with a payoff at the end", tutorial: "a quick how-to with clear steps" }[aiStyle];
-  return "You write YouTube Shorts scripts for a young Minecraft creator. Use simple words and short punchy lines.\n\n" + aiContext() +
-    "\n\nWrite a " + aiLen + "-second Short script about: " + topic + "\nStyle: " + style + ".\nUse what works on this channel (look at the best uploads above).\n\nFormat exactly like this, no long intro:\n## Titles\n3 title ideas, under 45 characters each.\n## Hook (first 2 seconds)\nWhat's on screen + what's said. It must stop people swiping.\n## Script\nTimestamped lines like: **0:00–0:03** VO: ... · ON SCREEN: ... · SHOT: ...\n## Ending\nHow it ends so it loops back to the start.\n## Tip\nOne line on what to do while filming.";
-}
 async function promptReview(id) {
   const v = videos.find(x => x.id === id); if (!v) return null;
   let r = ret[id]; if (!r) { try { r = await loadRetention(id); } catch (e) {} }
@@ -1754,14 +1837,13 @@ async function promptReview(id) {
   if (res) drops += (drops ? "; " : "") + Math.round(res.end * 100) + "% still watching at the end";
   if (!res && qm.length) drops = qm.map(m => m.label).join("; ");
   const src = (vsrcCache[id] || []).slice(0, 5).map(x => (SRC[x.insightTrafficSourceType] || x.insightTrafficSourceType) + " " + fmt(x.views)).join(", ");
-  return "You review YouTube uploads for a young Minecraft creator. Be honest, specific and short. Simple words.\n\n" + aiContext() +
-    "\n\nREVIEW THIS UPLOAD:\n" + vStats(v) + (drops ? "\nWhere viewers leave: " + drops : "") + (src ? "\nWhere viewers came from: " + src : "") +
+  return "Review this upload of mine. Be honest, specific and short.\n\nUPLOAD:\n" + vStats(v) + (drops ? "\nWhere viewers leave: " + drops : "") + (src ? "\nWhere viewers came from: " + src : "") +
     "\n\nFormat exactly like this:\n## Score\nX/10 and one sentence why (compare with the channel's other uploads).\n## What worked\nUp to 3 bullets.\n## What to fix\nUp to 3 bullets, point at exact seconds when you can.\n## Better titles\n3 options.\n## Next Short\nOne idea that uses what worked here.";
 }
 function promptChannel() {
   const last = videos.filter(v => v.privacy === "public").slice().sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 10);
   if (!last.length) return null;
-  return "You coach a young Minecraft YouTube Shorts creator. Be honest, specific and short. Simple words.\n\n" + aiContext() + "\n\nLAST 10 UPLOADS:\n" + last.map(v => "- " + vStats(v)).join("\n") +
+  return "How's my channel doing? Be honest, specific and short.\n\nLAST 10 UPLOADS:\n" + last.map(v => "- " + vStats(v)).join("\n") +
     "\n\nFormat exactly like this:\n## The big picture\n2 sentences: is the channel growing, and why.\n## What's working\nUp to 3 bullets with examples from the list.\n## What's not\nUp to 3 bullets.\n## Do this next week\n3 concrete things (topics, hooks, posting).\n## 1K by Dec 31?\nOne line on what it would take.";
 }
 function mdInto(box, text, cursor) {
@@ -1775,48 +1857,10 @@ function mdInto(box, text, cursor) {
   });
   if (cursor) { const last = box.lastElementChild || box; last.classList.add("cur"); }
 }
-async function runAI(title, prompt) {
-  if (!prompt || aiBusy) return;
-  const out = $("aiOut"), msg = $("aiMsg"); $("aiOutCard").hidden = false; $("aiOutH").firstChild.textContent = title + " "; out.textContent = ""; msg.textContent = "";
-  const key = aiKey();
-  if (!key) {
-    try { await navigator.clipboard.writeText(prompt); } catch (e) {}
-    const url = "https://claude.ai/new?q=" + encodeURIComponent(prompt);
-    window.open(url.length < 12000 ? url : "https://claude.ai/new", "_blank", "noopener");
-    mdInto(out, "**Opened Claude in your browser** with your stats filled in.\n\nIf the message box is empty, click it and press **Ctrl+V**, then Enter.\n\nThe prompt is also copied, so you can paste it into the Claude app.");
-    msg.textContent = "Tip: paste an Anthropic API key at the bottom to get answers right here instead.";
-    $("aiOut").dataset.copy = prompt; return;
-  }
-  aiBusy = true; ["aiScript", "aiReview", "aiChannel"].forEach(id => $(id).disabled = true);
-  out.appendChild(el("div", "note cur", "Thinking…")); out.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  let text = "";
-  try {
-    for (const model of ["claude-sonnet-5-5", "claude-sonnet-4-5"]) {
-      aiCtl = new AbortController(); const tm = setTimeout(() => aiCtl.abort(), 90000);
-      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: aiCtl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: 1800, stream: true, messages: [{ role: "user", content: prompt }] }) });
-      if (r.status === 404) { clearTimeout(tm); continue; }   // model name not available on this key: try the next one
-      if (!r.ok) { clearTimeout(tm); let j = null; try { j = await r.json(); } catch (e) {} const m2 = (j && j.error && j.error.message) || ("HTTP " + r.status); throw new Error(r.status === 401 ? "That API key didn't work. Check it in AI settings below." : r.status === 429 ? "Too many requests right now. Wait a minute and try again." : /credit/i.test(m2) ? "Your Anthropic account is out of credit." : m2); }
-      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", last = 0;
-      while (true) {
-        const { done, value } = await rd.read(); if (done) break;
-        buf += dec.decode(value, { stream: true }); let nl;
-        while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line.startsWith("data:")) continue; try { const ev = JSON.parse(line.slice(5)); if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) text += ev.delta.text; if (ev.type === "error") throw new Error(ev.error && ev.error.message || "AI error"); } catch (e) { if (e.message && !/JSON/.test(e.message)) throw e; } }
-        if (Date.now() - last > 80) { mdInto(out, text, true); last = Date.now(); }
-      }
-      clearTimeout(tm); break;
-    }
-    if (!text) throw new Error("No answer came back. Try again.");
-    mdInto(out, text); out.dataset.copy = text; msg.textContent = "Done · made with Claude";
-  } catch (e) { mdInto(out, text || ""); msg.textContent = (e.name === "AbortError" ? "The AI took too long. Try again." : e.message || "Something went wrong.") ; msg.classList.add("err"); setTimeout(() => msg.classList.remove("err"), 8000); if (!/key|credit/i.test(e.message || "")) out.dataset.copy = text || prompt; }
-  aiBusy = false; ["aiScript", "aiReview", "aiChannel"].forEach(id => $(id).disabled = false);
-}
-$("aiScript").addEventListener("click", () => runAI("✍️ Your script", promptScript()));
-$("aiReview").addEventListener("click", async () => { const id = $("aiPick").value; if (!id) return; $("aiReview").disabled = true; let p2 = null; try { p2 = await promptReview(id); } catch (e) {} $("aiReview").disabled = false; runAI("🔍 Review", p2); });
-$("aiChannel").addEventListener("click", () => runAI("📊 Your last 10 uploads", promptChannel()));
-$("aiCopy").addEventListener("click", async () => { const t = $("aiOut").dataset.copy || $("aiOut").innerText; try { await navigator.clipboard.writeText(t); $("aiCopy").textContent = "✓ Copied"; } catch (e) { $("aiCopy").textContent = "Couldn't copy"; } setTimeout(() => $("aiCopy").textContent = "📋 Copy", 1500); });
 
 function closeDetail() { stopPlayer(); openId = null; show(prevPage && prevPage !== "video" ? prevPage : "home"); }
 $("dClose").addEventListener("click", closeDetail);
+$("dAsk").addEventListener("click", () => { if (openId) askAboutVideo(openId); });
 document.addEventListener("keydown", e => { if (e.key !== "Escape" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement && document.activeElement.tagName)) return; if (page === "video") closeDetail(); else if (["metric", "goals", "ai"].includes(page)) closeSub(); });
 document.querySelectorAll("[data-t]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === wallType); b.addEventListener("click", () => { wallType = b.dataset.t; store.set("oreokStudio.wallType", wallType); document.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }); });
 document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { sortBy = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }));
