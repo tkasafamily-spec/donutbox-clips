@@ -548,6 +548,12 @@ async function anTry(params) {
   try { return await api(q(AN, Object.assign({}, params, { metrics: AN_FULL }))); }
   catch (e) { if (e.status !== 400) throw e; return await api(q(AN, Object.assign({}, params, { metrics: AN_BASIC }))); }
 }
+// YouTube Analytics is 1-2 days behind. Until it has processed an upload it sends 0s (or a tiny partial count).
+// Only keep rows that really have watch data, everything else counts as "not ready yet".
+function cleanAn(obj) {
+  Object.keys(obj).forEach(id => { const r = obj[id]; if (!r || !(r.averageViewDuration > 0) || !(r.estimatedMinutesWatched > 0) || !(r.views > 0)) delete obj[id]; });
+  return obj;
+}
 async function loadPerVideo(today) {
   const out = {}; let lastErr = null;
   // 1) your top 200 uploads in one call (this is the call that worked in v4)
@@ -561,7 +567,7 @@ async function loadPerVideo(today) {
     try { const r = table(await anTry({ ids: "channel==MINE", startDate: "2020-01-01", endDate: today, filters: "video==" + id }))[0]; if (r && r.views != null) { r.video = id; out[id] = r; } }
     catch (e) { if (e.auth) throw e; lastErr = lastErr || e; }
   });
-  Object.keys(out).forEach(id => { const r = out[id]; if (!(r.views > 0) && !(r.estimatedMinutesWatched > 0) && !(r.averageViewDuration > 0)) delete out[id]; });
+  cleanAn(out);
   if (!Object.keys(out).length && lastErr) throw lastErr;
   if (lastErr) anErr = lastErr.message;
   return out;
@@ -1045,7 +1051,7 @@ function interval() { const hidden = document.visibilityState === "hidden"; cons
 function saveCache() { store.set(CKEY, { channel, videos, an, daily, sources, ids }); }
 function loadCache() {
   const c = store.get(CKEY, null); if (!c || !c.channel) return false;
-  channel = c.channel; videos = c.videos || []; an = c.an || {}; daily = c.daily || []; sources = c.sources || []; ids = c.ids || [];
+  channel = c.channel; videos = c.videos || []; an = cleanAn(c.an || {}); daily = c.daily || []; sources = c.sources || []; ids = c.ids || [];
   videos.forEach(v => prevViews[v.id] = v.views);
   renderKpis(true); renderWall(); renderPlan(); renderBoard(); renderAnKpis(); chart(); if (sources.length) renderSources(sources);
   if (daily.length) { const mins = daily.reduce((a, r) => a + (r.estimatedMinutesWatched || 0), 0); $("kWatch").textContent = fmt(Math.round(mins / 6) / 10) + " h"; $("dWatch").textContent = fmt(Math.round(mins)) + " minutes in the last 28 days"; weekKpi(); }
