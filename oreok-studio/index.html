@@ -1,0 +1,1137 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>oreok Studio</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
+</head><body>
+<style>
+/* Layout: Studio-style command center. Live KPI band, then the Shorts wall (thumbnails with the retention line drawn on them), then charts, schedule and ideas. Single dark look by choice. */
+:root{
+  color-scheme:dark;
+  --bg:#0f0f12; --panel:#17171c; --panel2:#1e1e25; --line:#2a2a33; --fg:#f1f1f4; --mute:#b3b3c2;
+  --accent:#ff3b3b; --accent2:#ff8a3b; --good:#3ddc84; --warn:#ffcc4d; --info:#5aa9ff;
+  --display:"Space Grotesk",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
+.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;color:#fff;overflow:hidden}
+.logo img{width:100%;height:100%;object-fit:cover}
+h1{font-family:var(--display);font-size:24px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--mute);font-size:13px}
+.live{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--mute);flex:none}
+.dot.on{background:var(--good);box-shadow:0 0 0 0 rgba(61,220,132,.6);animation:pulse 2s infinite}
+.dot.err{background:var(--accent)}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(61,220,132,0)}100%{box-shadow:0 0 0 0 rgba(61,220,132,0)}}
+@media (prefers-reduced-motion:reduce){.dot.on{animation:none}}
+.btn{background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:600 13px var(--body);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{border-color:var(--mute)} .btn:focus-visible,.short:focus-visible{outline:2px solid var(--info);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:6px;min-width:0}
+.kpi .lab{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute)}
+.kpi .val{font-family:var(--display);font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.delta{font:500 13px var(--mono);color:var(--mute)} .delta.up{color:var(--good)}
+.grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:12px}
+@media (max-width:860px){.grid2{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0;display:grid;gap:12px;align-content:start}
+.card h2{font-family:var(--display);font-size:16px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h2 .tabs{margin-left:auto}
+.setup{border-color:var(--accent)}
+.setup ol{margin:0;padding-left:20px;display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.setup label{display:grid;gap:4px;font-size:12px;color:var(--mute)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:700px){.fields{grid-template-columns:1fr}}
+input,select{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:8px;padding:8px 10px;font:13px var(--body);min-width:0;width:100%}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.goal{display:grid;gap:6px}
+.goal .gr{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}
+.goal .gr b{color:var(--fg);font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:99px;transition:width .6s}
+.chart{width:100%;height:170px}
+.chart text{fill:var(--mute);font:11px var(--mono)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{background:none;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:4px 10px;font:600 12px var(--body);cursor:pointer}
+.tab[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.note{font-size:12px;color:var(--mute)}
+.err{color:var(--accent)}
+.mono{font-family:var(--mono)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:18px;height:4px;border-radius:2px;vertical-align:middle;margin-right:6px}
+/* Shorts wall */
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+.short{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;display:grid;text-align:left;color:inherit;font:inherit;padding:0}
+.short:hover{border-color:var(--mute)}
+.thumb{position:relative;aspect-ratio:9/16;background:#000;overflow:hidden}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%}
+.thumb .tl{position:absolute;left:8px;top:8px;display:flex;gap:4px;flex-wrap:wrap}
+.chip{background:rgba(0,0,0,.72);color:#fff;font:600 11px var(--body);padding:3px 7px;border-radius:99px}
+.chip.hot{background:var(--accent)} .chip.sch{background:var(--info);color:#06121f}
+.thumb .bl{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;align-items:end;font:700 15px var(--display);color:#fff;text-shadow:0 1px 3px #000}
+.thumb .bl small{font:500 11px var(--mono);color:#ddd}
+.meta{padding:10px;display:grid;gap:6px}
+.meta .t{font-weight:600;font-size:13px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px;font-size:12px;color:var(--mute)}
+.stats b{color:var(--fg);font-variant-numeric:tabular-nums;font-weight:600}
+.swipe{font-size:12px;color:var(--warn)}
+/* detail drawer */
+.drawer{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10;overflow-y:auto}
+.drawer.open{display:block}
+.panel{max-width:1000px;margin:24px auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:16px;width:calc(100% - 32px)}
+.dgrid{display:grid;grid-template-columns:minmax(240px,340px) 1fr;gap:18px}
+@media (max-width:760px){.dgrid{grid-template-columns:1fr}}
+.big{position:relative;aspect-ratio:9/16;background:#000;border-radius:12px;overflow:hidden;max-height:620px}
+.big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.big svg{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.tip{position:absolute;left:0;top:10px;transform:translateX(-50%);background:#000;color:#fff;font:600 12px var(--mono);padding:4px 8px;border-radius:6px;pointer-events:none;white-space:nowrap;display:none}
+.axis{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--mute);margin-top:4px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:2px}
+.stat span{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.stat b{font:700 22px var(--display);font-variant-numeric:tabular-nums}
+.stat small{font-size:11px;color:var(--mute)}
+.moments{display:grid;gap:6px}
+.moment{display:flex;gap:10px;align-items:center;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px}
+.moment b{font-family:var(--mono);color:var(--accent);min-width:46px}
+.x{background:none;border:1px solid var(--line);color:var(--fg);cursor:pointer;font-size:18px;border-radius:10px;width:36px;height:36px;margin-left:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{color:var(--mute);font-weight:500;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.tablewrap{overflow-x:auto}
+.src{display:grid;grid-template-columns:120px 1fr 60px;gap:8px;align-items:center;font-size:13px}
+.src .b{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}
+.src .b i{display:block;height:100%;background:var(--info);border-radius:99px}
+.ideas{display:grid;gap:8px}
+.idea{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;gap:4px}
+.idea b{font-family:var(--display)}
+.idea span{color:var(--mute);font-size:13px}
+.bump{animation:bump 1.2s ease-out}
+@keyframes bump{0%{color:var(--good);transform:scale(1.08)}100%{transform:none}}
+.gain{color:var(--good);font:600 11px var(--mono);margin-left:4px}
+@media (prefers-reduced-motion:reduce){.bump{animation:none}}
+/* ---- type pass: bigger, bolder, easier to read ---- */
+body{font-size:15px;-webkit-font-smoothing:antialiased}
+h1{font-size:30px;font-weight:700}
+.sub{font-size:14px;font-weight:500}
+.live{font-size:14px;font-weight:600}
+.btn{font:700 14px var(--body);padding:10px 14px}
+.kpi{padding:18px}
+.kpi .lab{font-size:13px;font-weight:700;color:var(--mute)}
+.kpi .val{font-size:46px}
+.delta{font:700 14px var(--body);line-height:1.35}
+.delta.down{color:var(--accent2)}
+.card{padding:20px;gap:14px}
+.card h2{font-size:21px;font-weight:700}
+.card h2 .note{font-size:13px;font-weight:500}
+.note{font-size:13.5px;line-height:1.45}
+.legend{font-size:13.5px;font-weight:600}
+.legend i{width:22px;height:5px}
+.tab{font:700 13px var(--body);padding:6px 12px}
+.goal .gr{font-size:15px;font-weight:600}
+.goal .gr b{font-size:16px;font-weight:800}
+.wall{grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.chip{font:700 12px var(--body);padding:4px 9px}
+.thumb .bl{font:700 19px var(--display);text-shadow:0 2px 6px #000}
+.thumb .bl small{font:700 12px var(--mono)}
+.meta{padding:12px;gap:8px}
+.meta .t{font-size:15px;font-weight:700;line-height:1.3}
+.stats{font-size:13px;font-weight:500;gap:5px 10px}
+.stats b{font-weight:800;font-size:14px}
+.swipe{font-size:13.5px;font-weight:700}
+.gain{font:700 12px var(--mono)}
+#dTitle{font-size:24px!important;font-weight:700}
+.panel h2{font-size:18px!important}
+.stat{padding:12px}
+.stat span{font-size:12px;font-weight:700}
+.stat b{font-size:28px}
+.stat small{font-size:12.5px;font-weight:500}
+.moment{font-size:14.5px;font-weight:500;padding:10px 12px}
+.moment b{font-weight:700;font-size:15px}
+.tip{font:700 14px var(--mono);padding:6px 10px}
+.axis{font:700 12px var(--mono)}
+table{font-size:14.5px} th{font-size:12.5px;font-weight:700} td{font-weight:500}
+.src{font-size:14.5px;font-weight:600;grid-template-columns:140px 1fr 56px}
+.idea b{font-size:16.5px;font-weight:700} .idea span{font-size:14px}
+input,select{font:500 14.5px var(--body);padding:10px 12px}
+.setup label{font-size:13px;font-weight:700}
+.chart text{font:700 12px var(--mono)}
+/* since-last-open strip */
+.since{background:linear-gradient(90deg,rgba(255,59,59,.16),rgba(255,138,59,.08));border:1px solid rgba(255,59,59,.45);border-radius:14px;padding:14px 18px;display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap}
+.since>b{font:700 16px var(--display)}
+.since .it{font-size:15px;font-weight:600;color:var(--mute)}
+.since .it strong{color:var(--fg);font:800 20px var(--display);margin-right:5px}
+.since .x2{margin-left:auto;background:none;border:none;color:var(--mute);font-size:20px;cursor:pointer}
+/* ---- app shell: header on top, page tabs fixed to the bottom of the screen ---- */
+:root{--bg:#1b1713;--panel:#2a241e;--panel2:#352d25;--line:#4a3f33;--fg:#f4ead8;--mute:#cdbfa6;
+  --accent:#d9452b;--accent2:#e8a13a;--good:#6dbb3c;--warn:#f2c14e;--info:#5fc7d9;
+  --display:"Pixelify Sans","Space Grotesk",system-ui,sans-serif;--hi:rgba(255,240,210,.10);--lo:rgba(0,0,0,.45)}
+body{background:var(--bg);background-image:linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%),linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%);background-size:32px 32px;background-position:0 0,16px 16px}
+.card,.kpi,.since,.short,.stat,.moment,.idea{border-radius:6px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+.card,.kpi{background:var(--panel);border:2px solid #0f0c09}
+.short,.stat,.moment,.idea{border:2px solid #0f0c09}
+.btn{border-radius:6px;border:2px solid #0f0c09;background:#5b5045;box-shadow:inset 2px 2px 0 rgba(255,255,255,.18),inset -2px -2px 0 rgba(0,0,0,.35)}
+.btn:hover{background:#6b5f52;border-color:#0f0c09}
+.btn.primary{background:var(--good);border-color:#0f0c09;color:#10200a;text-shadow:none}
+.btn.primary:hover{background:#7fcf4a}
+.tab{border-radius:6px;border:2px solid #0f0c09;background:#3a3129}
+.tab[aria-pressed="true"]{background:var(--warn);color:#2a1d05;border-color:#0f0c09}
+.kpi .val{color:var(--warn);text-shadow:3px 3px 0 #000}
+.card h2,.ptitle h1,#dTitle,.brand b{font-family:var(--display);letter-spacing:.02em}
+.ptitle h1{text-shadow:3px 3px 0 #000}
+.bar{border-radius:3px;border:2px solid #0f0c09;height:16px;background:#1a1510}
+.bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--good) 0 14px,#5aa232 14px 16px)}
+.dot.on{background:var(--good)}
+.since{background:linear-gradient(90deg,rgba(242,193,78,.18),rgba(217,69,43,.10));border:2px solid #0f0c09}
+.chip.hot{background:var(--accent)} .chip.sch{background:var(--info)}
+.drawer .panel{background:var(--panel);border:2px solid #0f0c09;border-radius:8px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 20px 60px rgba(0,0,0,.6)}
+.src .b i{background:var(--info)}
+.app{display:block;min-height:100vh;padding-bottom:84px}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px max(16px,2vw);background:rgba(27,23,19,.97);border-bottom:2px solid #0f0c09}
+.brand{display:flex;gap:10px;align-items:center}
+.brand b{display:block;font-size:20px} .brand span{font-size:13px;color:var(--mute);font-weight:600}
+.top .live{margin-left:auto;font-size:13.5px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#14110e;border-top:3px solid #0f0c09;box-shadow:0 -2px 0 rgba(255,240,210,.06) inset;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:2px solid transparent;color:var(--mute);font:700 13px var(--body);padding:7px 4px;border-radius:6px;cursor:pointer}
+.nav button span{font-size:20px;line-height:1}
+.nav button:hover{background:var(--panel2);color:var(--fg)}
+.nav button[aria-current="page"]{background:var(--panel2);color:var(--warn);border-color:#0f0c09;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+.main{padding:20px max(16px,2vw) 24px;min-width:0}
+.page{display:grid;gap:18px;max-width:1280px;margin:0 auto}
+.ptitle{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.ptitle h1{font-size:34px}
+.wall.mini{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
+.short{content-visibility:auto;contain-intrinsic-size:auto 520px}
+.setup input.bad{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,69,43,.3)}
+.drawer{z-index:20}
+@media (max-width:700px){.top .live span#liveTxt{display:none}.nav button{font-size:11.5px}}
+.dot.on{animation:none}
+#dPlayer{position:absolute;inset:0;display:none}
+#dPlayer iframe,#dPlayer>div{width:100%;height:100%;border:0}
+.big.playing #dPlayer{display:block} .big.playing img{visibility:hidden} .big.playing svg{pointer-events:none}
+.tl-card{background:var(--panel2)}
+.tlwrap{position:relative}
+#dTimeline{width:100%;height:240px;cursor:pointer;display:block}
+#dTimeline text{font:700 13px var(--mono);fill:var(--mute)}
+#dTimeline .lbl{fill:#fff;font-size:14px}
+.tlwrap .tip{top:-6px}
+.moment{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
+.moment:hover{border-color:var(--warn)}
+.thumb.wide{aspect-ratio:16/9}
+.big.wide{aspect-ratio:16/9}
+.dgrid:has(.big.wide){grid-template-columns:minmax(300px,520px) 1fr}
+table.board td{padding:10px 8px}
+table.board tr:hover td{background:rgba(242,193,78,.06)}
+.bthumb{width:1%}
+.bimg{width:140px;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#000;border:2px solid #0f0c09}
+.bimg.tall{width:58px;aspect-ratio:9/16}
+.bimg img{width:100%;height:100%;object-fit:cover;display:block}
+.btitle b{display:block;font-size:15px;line-height:1.3}
+.btitle .note{font-size:12.5px}
+.rank{color:var(--warn);font-size:16px}
+[hidden]{display:none!important}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="brand"><div class="logo" id="logo" aria-hidden="true">o</div><div><b id="chName">oreok Studio</b><span id="chHandle">YouTube stats</span></div></div>
+    <div class="live"><span class="dot" id="dot"></span><span id="liveTxt">Starting…</span></div>
+    <button class="btn" id="refresh" hidden>↻ Refresh</button>
+  </header>
+  <nav class="nav" aria-label="Pages">
+    <button data-p="home" aria-current="page"><span>🏠</span>Home</button>
+    <button data-p="shorts"><span>🎬</span>Shorts</button>
+    <button data-p="analytics"><span>📊</span>Analytics</button>
+    <button data-p="schedule"><span>🗓️</span>Schedule</button>
+    <button data-p="settings"><span>⚙️</span>Settings</button>
+  </nav>
+  <main class="main">
+    <section class="page" data-page="home">
+      <div class="ptitle"><h1>Home</h1><span class="sub">Your channel right now</span></div>
+      <section class="since" id="since" hidden aria-live="polite"><b id="sinceH">Since you last opened</b><span id="sinceRow" style="display:contents"></span><button class="x2" id="sinceX" aria-label="Hide">×</button></section>
+      <section class="kpis" aria-label="Live channel numbers">
+    <div class="kpi"><div class="lab">Subscribers</div><div class="val" id="kSubs">—</div><div class="delta" id="dSubs">Waiting for YouTube</div></div>
+    <div class="kpi"><div class="lab">Total views</div><div class="val" id="kViews">—</div><div class="delta" id="dViews">Waiting for YouTube</div></div>
+    <div class="kpi"><div class="lab">Views per hour</div><div class="val" id="kVph">—</div><div class="delta" id="dVph">Needs about 10 minutes open</div></div>
+    <div class="kpi"><div class="lab">Views this week</div><div class="val" id="kWeek">—</div><div class="delta" id="dWeek">vs the week before</div></div>
+    <div class="kpi"><div class="lab">Watch time (28 days)</div><div class="val" id="kWatch">—</div><div class="delta" id="dWatch">Hours watched</div></div>
+  </section>
+      <div class="grid2">
+    <section class="card">
+      <h2>Trend <span class="tabs" role="group" aria-label="Chart metric">
+        <button class="tab" data-m="dviews" aria-pressed="true">Daily views</button>
+        <button class="tab" data-m="dsubs" aria-pressed="false">Daily subs</button>
+        <button class="tab" data-m="subs" aria-pressed="false">Live subs</button>
+        <button class="tab" data-m="views" aria-pressed="false">Live views</button></span></h2>
+      <svg class="chart" id="chart" viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Trend chart"></svg>
+      <div class="note" id="chartNote"></div>
+    </section>
+    <section class="card">
+      <h2>Goals</h2>
+      <div class="goal"><div class="gr"><span>500 subscribers</span><b id="g500">—</b></div><div class="bar"><i id="b500" style="width:0"></i></div><div class="note" id="e500"></div></div>
+      <div class="goal"><div class="gr"><span>1,000 subscribers (end of year)</span><b id="g1k">—</b></div><div class="bar"><i id="b1k" style="width:0"></i></div><div class="note" id="e1k"></div></div>
+      <div class="goal"><div class="gr"><span>25,000 total views</span><b id="g25">—</b></div><div class="bar"><i id="b25" style="width:0"></i></div></div>
+    </section>
+      </div>
+      <section class="card">
+        <h2>Hot right now <button class="btn" data-go="shorts" style="margin-left:auto">See all Shorts →</button></h2>
+        <div class="wall mini" id="miniWall"></div>
+      </section>
+    </section>
+
+    <section class="page" data-page="shorts" hidden>
+      <div class="ptitle"><h1>Shorts</h1><span class="sub">Every Short with its retention line. Click one for the full breakdown.</span></div>
+      <section class="card">
+    <h2>Your uploads
+      <span class="tabs" role="group" aria-label="Type">
+        <button class="tab" data-t="short" aria-pressed="true">Shorts</button>
+        <button class="tab" data-t="video" aria-pressed="false">Videos</button>
+        <button class="tab" data-t="live" aria-pressed="false">Lives</button>
+        <button class="tab" data-t="all" aria-pressed="false">All</button>
+      </span>
+      <span class="tabs" role="group" aria-label="Sort">
+        <button class="tab" data-s="new" aria-pressed="true">Newest</button>
+        <button class="tab" data-s="views" aria-pressed="false">Most views</button>
+        <button class="tab" data-s="hot" aria-pressed="false">Hot right now</button>
+        <button class="tab" data-s="ret" aria-pressed="false">Best retention</button>
+      </span></h2>
+    <div class="legend"><span><i style="background:var(--good)"></i>People keep watching</span><span><i style="background:var(--warn)"></i>Some swipe off</span><span><i style="background:var(--accent)"></i>Lots swipe off here</span></div>
+    <div class="wall" id="wall"></div>
+    <div class="note" id="wallNote">Views update every 15 seconds while the app is open. Retention and watch time come from YouTube Analytics, which YouTube updates about once a day (Studio is the same).</div>
+  </section>
+    </section>
+
+    <section class="page" data-page="analytics" hidden>
+      <div class="ptitle"><h1>Analytics</h1><span class="sub">Last 28 days, from YouTube Analytics</span></div>
+      <div class="note err" id="anErr" hidden></div>
+      <section class="kpis" id="anKpis"></section>
+      <section class="card">
+      <h2>Best uploads
+        <span class="tabs" role="group" aria-label="Type">
+          <button class="tab" data-bt="short" aria-pressed="true">Shorts</button>
+          <button class="tab" data-bt="video" aria-pressed="false">Videos</button>
+          <button class="tab" data-bt="live" aria-pressed="false">Lives</button>
+        </span>
+        <span class="tabs" role="group" aria-label="Rank by">
+          <button class="tab" data-b="subs" aria-pressed="true">Subs per 1K views</button>
+          <button class="tab" data-b="views" aria-pressed="false">Views</button>
+          <button class="tab" data-b="ret" aria-pressed="false">% watched</button>
+          <button class="tab" data-b="stay" aria-pressed="false">Stayed</button></span></h2>
+      <div class="tablewrap"><table class="board"><thead><tr><th>#</th><th></th><th>Title</th><th>Views</th><th>Watched</th><th>Avg time</th><th>Stayed</th><th>Subs</th><th>Subs/1K</th></tr></thead><tbody id="board"></tbody></table></div>
+      <div class="note">Click any row for the full breakdown. What your best ones have in common is what to make more of.</div>
+    </section>
+      <section class="card">
+      <h2>Where views come from <span class="note">(28 days)</span></h2>
+      <div id="sources" class="ideas"><div class="note">Loads after you connect.</div></div>
+    </section>
+    </section>
+
+    <section class="page" data-page="schedule" hidden>
+      <div class="ptitle"><h1>Schedule</h1><span class="sub">What's going up next, straight from YouTube</span></div>
+    <section class="card">
+      <h2>Schedule</h2>
+      <div class="tablewrap"><table><thead><tr><th>When</th><th>Short</th><th>Type</th><th>Status</th></tr></thead><tbody id="plan"></tbody></table></div>
+      <div class="note" id="planNote">Pulled from YouTube. Two Shorts of the same type on one day get flagged.</div>
+    </section>
+    </section>
+
+    <section class="page" data-page="settings" hidden>
+      <div class="ptitle"><h1>Settings</h1><span class="sub">Connection, alerts and account</span></div>
+      <section class="card setup" id="setup">
+    <h2>Connect to YouTube</h2>
+    <div class="note" id="setupNote">oreok Studio talks straight to YouTube with your own Google key. Your key and sign-in are saved only on this laptop. You only do this once.</div>
+    <div class="fields">
+      <label>Client ID<input id="cid" autocomplete="off" spellcheck="false"></label>
+      <label>Client secret<input id="csec" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the secret from Google Cloud (starts with GOCSPX-)"></label>
+    </div>
+    <div class="row">
+      <button class="btn primary" id="connectBtn">Sign in with Google</button>
+      <a class="btn" href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener">Where do I find the secret?</a>
+    </div>
+    <div class="note" id="authMsg"></div>
+  </section>
+      <section class="card" id="acct">
+        <h2>Account</h2>
+        <div class="note" id="acctNote">Not connected yet.</div>
+        <div class="row">
+          <button class="btn" id="alertBtn">🔔 Turn on sub alerts</button>
+          <button class="btn" id="signOut" hidden>Sign out</button>
+          <a class="btn" href="https://studio.youtube.com" target="_blank" rel="noopener">Open YouTube Studio</a>
+          <button class="btn" id="updBtn">⬇ Check for updates</button>
+        </div>
+        <div class="note" id="updMsg">The app updates itself. New versions install automatically.</div>
+        <div class="note">Your key and sign-in are saved only on this laptop (in AppData\Local\oreokStudio).</div>
+      </section>
+      <section class="card">
+        <h2>Connection check <button class="btn" id="diagBtn" style="margin-left:auto">Run check</button></h2>
+        <div class="ideas" id="diag"><div class="note">Press Run check if signing in or loading isn't working. It tests each step and tells you what to fix.</div></div>
+      </section>
+    </section>
+  </main>
+</div>
+
+<div class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="panel">
+    <div class="row"><h2 id="dTitle" style="font-family:var(--display);margin:0;font-size:20px;flex:1">Short</h2><button class="x" id="dClose" aria-label="Close">×</button></div>
+    <div class="dgrid">
+      <div>
+        <div class="big" id="dBig"><img id="dImg" alt=""><div id="dPlayer"></div><div class="tip" id="dTip"></div></div>
+        <div class="axis" id="dAxis"></div>
+        <div class="row" style="margin-top:10px"><button class="btn primary" id="dPlay">▶ Play with swipe lines</button><span class="note" id="dPlayNote"></span></div>
+      </div>
+      <div style="display:grid;gap:14px;align-content:start">
+        <div class="sgrid" id="dStats"></div>
+        <div><h2 style="font-family:var(--display);font-size:15px;margin:0 0 8px">Where people swipe off</h2><div class="moments" id="dMoments"></div></div>
+        <div class="note" id="dNote"></div>
+        <div class="row"><a class="btn" id="dStudio" target="_blank" rel="noopener">Open in YouTube Studio</a><a class="btn" id="dWatchLink" target="_blank" rel="noopener">Watch on YouTube</a></div>
+      </div>
+    </div>
+    <section class="card tl-card">
+      <h2>Swipe-off timeline <span class="note">every second of the Short · red lines = where people swipe away · click to jump there</span></h2>
+      <div class="tlwrap"><svg id="dTimeline" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="Swipe-off timeline"></svg><div class="tip" id="dTlTip"></div></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => n == null || isNaN(n) ? "—" : Number(n).toLocaleString("en-US");
+const pct = (n, d = 0) => n == null || isNaN(n) ? "—" : (n * 100).toFixed(d) + "%";
+const NS = "http://www.w3.org/2000/svg";
+const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const pad = n => String(n).padStart(2, "0");
+const dstr = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+const secs = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + pad(t % 60); };
+const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
+
+const DEFAULT_CID = "626735278641-0445ep07402fmrhbet4pdvcojqqt4hls.apps.googleusercontent.com";
+const SCOPES = "https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly";
+const DATA = "https://www.googleapis.com/youtube/v3/", AN = "https://youtubeanalytics.googleapis.com/v2/reports";
+const CKEY = "oreokStudio.cache.v1", pday = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+const KEY = "oreokStudio.samples.v2", VKEY = "oreokStudio.vsamples.v1", RKEY = "oreokStudio.ret.v1";
+
+let tok = { access: "", exp: 0 };
+let channel = null, videos = [], an = {}, ret = store.get(RKEY, {}), daily = [], samples = store.get(KEY, []), vs = store.get(VKEY, {});
+let page = store.get("oreokStudio.page", "home"), sortBy = "new", metric = "dviews", boardBy = "subs", openId = null, lastSubs = null;
+const thumbs = {};
+function thumbImg(v, cls) { const i = el("img", cls); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.src = v.thumb || ""; i.onerror = () => { if (v.thumbLo && i.src !== v.thumbLo) i.src = v.thumbLo; }; return i; }
+
+// ---------------- local helper (server.ps1) + Google ----------------
+async function tfetch(url, init, ms) {
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  try { return await fetch(url, Object.assign({ signal: ac.signal, cache: "no-store" }, init)); } finally { clearTimeout(t); }
+}
+async function local(path, opt = {}) {
+  const r = await tfetch(path, { method: opt.method || "GET", headers: { "Content-Type": "application/json", "X-Oreok": "1" }, body: opt.body ? JSON.stringify(opt.body) : undefined }, 25000);
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, json: j };
+}
+let tokP = null;
+function token() {
+  if (tok.access && Date.now() < tok.exp - 60000) return Promise.resolve();
+  if (!tokP) tokP = refreshTok().finally(() => { tokP = null; });
+  return tokP;
+}
+function units() { const u = store.get("oreokStudio.units", {}); return u.d === pday() ? u.n : 0; }
+function addUnit() { store.set("oreokStudio.units", { d: pday(), n: units() + 1 }); }
+async function refreshTok() {
+  let r;
+  try { r = await local("/api/token"); } catch (e) { const er = new Error("The oreok Studio helper stopped. Close this window and open oreok Studio again from your desktop."); er.net = true; throw er; }
+  if (r.status === 503) { const e = new Error("Can't reach Google right now. Retrying…"); e.net = true; throw e; }
+  if (r.status !== 200 || !r.json || !r.json.access_token) { const e = new Error((r.json && r.json.error) || "Sign-in needed"); e.auth = true; throw e; }
+  tok = { access: r.json.access_token, exp: Date.now() + (r.json.expires_in || 3600) * 1000 };
+}
+async function gfetch(url) {
+  let r; try { r = await tfetch(url, { headers: { Authorization: "Bearer " + tok.access } }, 20000); }
+  catch (e) { const er = new Error(e && e.name === "AbortError" ? "YouTube is slow to answer. Retrying…" : "No internet connection"); er.net = true; throw er; }
+  let j = null; try { j = await r.json(); } catch (e) {}
+  return { status: r.status, json: j };
+}
+async function api(url) {
+  await token(); if (url.startsWith(DATA)) addUnit();
+  let r = await gfetch(url);
+  if (r.status === 401) { tok.exp = 0; await token(); r = await gfetch(url); }
+  if (r.status !== 200) {
+    const er = r.json && r.json.error, e = new Error((er && er.message) || "YouTube said " + r.status);
+    e.status = r.status; e.reason = er && er.errors && er.errors[0] && er.errors[0].reason; throw e;
+  }
+  return r.json;
+}
+const q = (base, params) => base + "?" + new URLSearchParams(params).toString();
+function table(j) {
+  const h = (j.columnHeaders || []).map(c => c.name);
+  return (j.rows || []).map(r => { const o = {}; h.forEach((n, i) => o[n] = r[i]); return o; });
+}
+function friendly(e) {
+  e = String(e || "");
+  if (/access_denied/i.test(e)) return "Google blocked the sign-in. Either you pressed Cancel, or this Gmail isn't a tester yet: in Google Cloud go to Audience → Test users → Add users, add the Gmail that owns oreok, then try again.";
+  if (/invalid_client|unauthorized_client/i.test(e)) return "Google didn't accept the key. Check the client secret matches the Client ID (both from the same key in Google Cloud), paste it again and sign in.";
+  if (/redirect_uri_mismatch/i.test(e)) return "This key isn't a Desktop app key. In Google Cloud make a new client with type Desktop app and use that.";
+  if (/invalid_grant/i.test(e)) return "Your Google sign-in ran out (test apps make you sign in again every 7 days). Press Sign in with Google.";
+  if (/state mismatch/i.test(e)) return "The sign-in got interrupted. Press Sign in with Google again.";
+  if (/org_internal|admin_policy/i.test(e)) return "This Google account isn't allowed to use the app. Use the Gmail that owns oreok.";
+  return e ? "Google said: " + e : "";
+}
+function notify(text) { try { if ("Notification" in window && Notification.permission === "granted") new Notification("oreok Studio", { body: text, icon: "/favicon.ico" }); } catch (e) {} }
+
+// ---------------- YouTube data ----------------
+function parseDur(s) { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s || ""); return m ? (+m[1] || 0) * 3600 + (+m[2] || 0) * 60 + (+m[3] || 0) : 0; }
+async function loadChannel() {
+  const j = await api(q(DATA + "channels", { part: "snippet,statistics,contentDetails", mine: "true" }));
+  const c = j.items && j.items[0]; if (!c) throw new Error("No YouTube channel on this Google account. Sign in with the account that owns oreok.");
+  channel = { id: c.id, title: c.snippet.title, handle: c.snippet.customUrl || "", uploads: c.contentDetails.relatedPlaylists.uploads, subs: +c.statistics.subscriberCount, views: +c.statistics.viewCount, vids: +c.statistics.videoCount, pic: c.snippet.thumbnails && (c.snippet.thumbnails.default || {}).url };
+  return channel;
+}
+let ids = [], idsAt = 0;
+async function loadIds() {
+  const out = []; let page = "";
+  for (let i = 0; i < 4; i++) {
+    const p = { part: "contentDetails", playlistId: channel.uploads, maxResults: "50" }; if (page) p.pageToken = page;
+    const j = await api(q(DATA + "playlistItems", p));
+    (j.items || []).forEach(it => out.push(it.contentDetails.videoId));
+    page = j.nextPageToken; if (!page) break;
+  }
+  ids = out; idsAt = Date.now();
+}
+async function loadVideos() {
+  if (!ids.length || Date.now() - idsAt > 10 * 60e3) await loadIds();
+  const list = [];
+  for (let i = 0; i < ids.length; i += 50) {
+    const j = await api(q(DATA + "videos", { part: "snippet,statistics,contentDetails,status,liveStreamingDetails", id: ids.slice(i, i + 50).join(",") }));
+    (j.items || []).forEach(v => {
+      const th = v.snippet.thumbnails || {};
+      list.push({ id: v.id, title: v.snippet.title, published: v.snippet.publishedAt, dur: parseDur(v.contentDetails.duration),
+        views: +(v.statistics.viewCount || 0), likes: +(v.statistics.likeCount || 0), comments: +(v.statistics.commentCount || 0),
+        privacy: v.status.privacyStatus, publishAt: v.status.publishAt || null, live: !!v.liveStreamingDetails || v.snippet.liveBroadcastContent !== "none",
+        thumb: (th.maxres || th.standard || th.high || th.medium || th.default || {}).url, thumbLo: (th.high || th.medium || th.default || {}).url });
+    });
+  }
+  videos = list;
+  const now = Date.now();
+  videos.forEach(v => { const a = vs[v.id] || (vs[v.id] = []); const l = a[a.length - 1]; if (!l || now - l[0] > 55e3) a.push([now, v.views]); while (a.length && now - a[0][0] > 3 * 3600e3) a.shift(); });
+  Object.keys(vs).forEach(k => { if (!ids.includes(k)) delete vs[k]; });
+  store.set(VKEY, vs);
+}
+function hourGain(id) {
+  const a = vs[id]; if (!a || a.length < 2) return null;
+  const now = a[a.length - 1], old = a.find(p => p[0] >= now[0] - 3600e3);
+  if (!old || now[0] - old[0] < 10 * 60e3) return null;
+  return Math.round((now[1] - old[1]) / ((now[0] - old[0]) / 3600e3));
+}
+let anErr = "";
+const AN_FULL = "views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,shares,comments,subscribersGained";
+const AN_BASIC = "views,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,shares,comments,subscribersGained";
+async function anTry(params) {
+  try { return await api(q(AN, Object.assign({}, params, { metrics: AN_FULL }))); }
+  catch (e) { if (e.status !== 400) throw e; return await api(q(AN, Object.assign({}, params, { metrics: AN_BASIC }))); }
+}
+async function loadPerVideo(today) {
+  const pub = videos.filter(v => v.privacy !== "private" || !v.publishAt).map(v => v.id);
+  const out = {}; let lastErr = null;
+  // 1) one call per 50 Shorts: dimension=video filtered to your video ids
+  try {
+    for (let k = 0; k < pub.length; k += 50) {
+      const j = await anTry({ ids: "channel==MINE", startDate: "2020-01-01", endDate: today, dimensions: "video", filters: "video==" + pub.slice(k, k + 50).join(",") });
+      table(j).forEach(r => out[r.video] = r);
+    }
+    if (Object.keys(out).length) return out;
+  } catch (e) { if (e.auth) throw e; lastErr = e; }
+  // 2) fall back to one call per Short
+  await pool(pub, 3, async id => {
+    try { const r = table(await anTry({ ids: "channel==MINE", startDate: "2020-01-01", endDate: today, filters: "video==" + id }))[0]; if (r) { r.video = id; out[id] = r; } }
+    catch (e) { if (e.auth) throw e; lastErr = e; }
+  });
+  if (!Object.keys(out).length && lastErr) throw lastErr;
+  return out;
+}
+async function loadAnalytics() {
+  const today = pday();
+  try { const got = await loadPerVideo(today); if (Object.keys(got).length) an = got; anErr = ""; }
+  catch (e) { if (e.auth) throw e; anErr = e.message || String(e); }
+  $("anErr").hidden = !anErr; $("anErr").textContent = anErr ? "YouTube Analytics error: " + anErr + " (Settings → Run check helps fix this.)" : "";
+  const start = new Date(Date.now() - 28 * 864e5);
+  try {
+    const d = await api(q(AN, { ids: "channel==MINE", startDate: pday(start), endDate: today, dimensions: "day", sort: "day", metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost" }));
+    daily = table(d);
+    const mins = daily.reduce((s, r) => s + (r.estimatedMinutesWatched || 0), 0);
+    weekKpi(); $("kWatch").textContent = fmt(Math.round(mins / 60 * 10) / 10) + " h"; $("dWatch").textContent = fmt(Math.round(mins)) + " minutes in the last 28 days";
+  } catch (e) {}
+  try {
+    const s = table(await api(q(AN, { ids: "channel==MINE", startDate: pday(start), endDate: today, dimensions: "insightTrafficSourceType", sort: "-views", metrics: "views" })));
+    sources = s; renderSources(s);
+  } catch (e) {}
+}
+async function loadRetention(id, force) {
+  const c = ret[id];
+  if (!force && c && Date.now() - c.t < (c.pts.length ? 6 : 2) * 3600e3) return c;
+  const base = { ids: "channel==MINE", startDate: "2020-01-01", endDate: pday(), dimensions: "elapsedVideoTimeRatio" };
+  const tries = [
+    Object.assign({}, base, { filters: "video==" + id, metrics: "audienceWatchRatio,relativeRetentionPerformance" }),
+    Object.assign({}, base, { filters: "video==" + id, metrics: "audienceWatchRatio" }),
+    Object.assign({}, base, { filters: "video==" + id + ";audienceType==ORGANIC", metrics: "audienceWatchRatio" })
+  ];
+  let pts = [], err = null;
+  for (const t of tries) {
+    try { pts = table(await api(q(AN, t))).map(r => [r.elapsedVideoTimeRatio, r.audienceWatchRatio, r.relativeRetentionPerformance == null ? null : r.relativeRetentionPerformance]).sort((a, b) => a[0] - b[0]); if (pts.length >= 3) break; }
+    catch (e) { if (e.auth) throw e; err = e; }
+  }
+  if (pts.length < 3 && err && !c) throw err;
+  ret[id] = { t: Date.now(), pts, err: pts.length < 3 && err ? err.message : "" }; store.set(RKEY, ret);
+  return ret[id];
+}
+async function loadThumb(v) { if (v.thumb) thumbs[v.id] = v.thumb; return thumbs[v.id]; }
+
+// ---------------- retention maths + drawing ----------------
+function analyse(r) {
+  if (!r || !r.pts || r.pts.length < 3) return null;
+  const p = r.pts, w0 = p[0][1] || 1;
+  const segs = [];
+  for (let i = 1; i < p.length; i++) {
+    const step = Math.max(0.001, p[i][0] - p[i - 1][0]) * 100;
+    const drop = (p[i - 1][1] - p[i][1]) / w0 * 100 / step;
+    segs.push({ i, drop, col: drop < 0.35 ? "var(--good)" : drop < 0.9 ? "var(--warn)" : "var(--accent)" });
+  }
+  const wins = [];
+  for (let i = 0; i + 3 < p.length; i++) wins.push({ i, x: p[i][0], x2: p[i + 3][0], lost: (p[i][1] - p[i + 3][1]) / w0 });
+  wins.sort((a, b) => b.lost - a.lost);
+  const moments = [];
+  for (const w of wins) { if (w.lost <= 0.02 || moments.length >= 3) break; if (moments.every(m => Math.abs(m.i - w.i) > 6)) moments.push(w); }
+  const rel = p.map(x => x[2]).filter(x => x != null), relAvg = rel.length ? rel.reduce((a, b) => a + b, 0) / rel.length : null;
+  return { segs, moments, relAvg, end: p[p.length - 1][1], start: p[0][1] };
+}
+function at(r, x) { const p = r.pts; let best = p[0]; for (const q2 of p) if (Math.abs(q2[0] - x) < Math.abs(best[0] - x)) best = q2; return best; }
+function drawLine(svg, r, big) {
+  while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.setAttribute("viewBox", "0 0 90 160"); svg.setAttribute("preserveAspectRatio", "none");
+  const gid = "g" + Math.random().toString(36).slice(2);
+  const defs = sv("defs", {}), lg = sv("linearGradient", { id: gid, x1: 0, y1: 0, x2: 0, y2: 1 });
+  lg.append(sv("stop", { offset: "0", "stop-color": "#000", "stop-opacity": "0" }), sv("stop", { offset: "1", "stop-color": "#000", "stop-opacity": ".8" }));
+  defs.appendChild(lg); svg.appendChild(defs);
+  svg.appendChild(sv("rect", { x: 0, y: 55, width: 90, height: 105, fill: "url(#" + gid + ")" }));
+  const a = analyse(r); if (!a) return null;
+  const p = r.pts, maxW = Math.max(1, ...p.map(x => x[1]));
+  const X = x => 4 + x * 82, Y = w => 150 - (w / maxW) * 88;
+  svg.appendChild(sv("line", { x1: 4, x2: 86, y1: Y(maxW >= 1 ? 1 : maxW), y2: Y(maxW >= 1 ? 1 : maxW), stroke: "#fff", "stroke-opacity": ".25", "stroke-dasharray": "2 2", "vector-effect": "non-scaling-stroke" }));
+  a.segs.forEach(s => svg.appendChild(sv("line", { x1: X(p[s.i - 1][0]), y1: Y(p[s.i - 1][1]), x2: X(p[s.i][0]), y2: Y(p[s.i][1]), stroke: s.col, "stroke-width": big ? 4 : 3, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })));
+  if (a.moments[0]) { const m = a.moments[0], mid = p[m.i + 1]; svg.appendChild(sv("circle", { cx: X(mid[0]), cy: Y(mid[1]), r: big ? 1.4 : 2, fill: "#fff", stroke: "var(--accent)", "stroke-width": 2, "vector-effect": "non-scaling-stroke" })); }
+  return a;
+}
+
+// ---------------- rendering ----------------
+function kind(t) { t = (t || "").toLowerCase(); return /elytra|\bely/.test(t) ? "Elytra" : /netherite|\bneth/.test(t) ? "Netherite" : /spawner|skel/.test(t) ? "Spawners" : /ship/.test(t) ? "End ship" : /rare/.test(t) ? "Rare item" : /money|worth|cost/.test(t) ? "Money" : "Other"; }
+function renderKpis(cached) {
+  if (!channel) return;
+  const at0 = Date.now(), s = { t: at0, subs: channel.subs, views: channel.views };
+  const l = samples[samples.length - 1]; if (!cached && (!l || at0 - l.t > 30e3)) { samples.push(s); samples = samples.slice(-6000); store.set(KEY, samples); }
+  $("chName").textContent = channel.title + " Studio"; $("chHandle").textContent = channel.handle; $("acctNote").textContent = "Connected as " + channel.title + " (" + channel.handle + ").";
+  const bumpEl = (id, txt) => { const e = $(id); if (e.textContent !== txt) { const was = e.textContent; e.textContent = txt; if (was !== "—") { e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); } } };
+  bumpEl("kSubs", fmt(s.subs)); bumpEl("kViews", fmt(s.views));
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const first = samples.find(x => x.t >= t0.getTime()) || s;
+  const ds = s.subs - first.subs, dv = s.views - first.views;
+  $("dSubs").textContent = (ds >= 0 ? "+" : "") + fmt(ds) + " since " + (first.t > t0.getTime() + 60e3 ? new Date(first.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "midnight"); $("dSubs").className = "delta" + (ds > 0 ? " up" : "");
+  $("dViews").textContent = (dv >= 0 ? "+" : "") + fmt(dv) + " today"; $("dViews").className = "delta" + (dv > 0 ? " up" : "");
+  const ha = samples.find(x => x.t >= at0 - 3600e3);
+  if (ha && at0 - ha.t > 10 * 60e3) { $("kVph").textContent = fmt(Math.round((s.views - ha.views) / ((at0 - ha.t) / 3600e3))); $("dVph").textContent = "Measured over the last " + Math.round((at0 - ha.t) / 60e3) + " min"; }
+  if (!cached && lastSubs != null && s.subs > lastSubs) notify("+" + (s.subs - lastSubs) + " subscriber" + (s.subs - lastSubs > 1 ? "s" : "") + "! You're now at " + fmt(s.subs));
+  if (!cached) lastSubs = s.subs;
+  goals(s); chart();
+}
+function weekKpi() {
+  if (daily.length < 8) return;
+  const last = daily.slice(-7).reduce((a, r) => a + (r.views || 0), 0), prev = daily.slice(-14, -7).reduce((a, r) => a + (r.views || 0), 0);
+  $("kWeek").textContent = fmt(last);
+  if (prev > 0) { const ch = (last - prev) / prev; $("dWeek").textContent = (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch * 100)) + "% vs the week before"; $("dWeek").className = "delta " + (ch >= 0 ? "up" : "down"); }
+}
+const lastSeen = store.get("oreokStudio.lastSeen", null); let sinceDone = false;
+function sinceStrip() {
+  if (!channel || !videos.length) return;
+  if (!sinceDone && lastSeen && Date.now() - lastSeen.t > 10 * 60e3) {
+    sinceDone = true;
+    const row = $("sinceRow"); row.textContent = "";
+    const item = (big, txt) => { const i = el("span", "it"); i.appendChild(el("strong", "", big)); i.appendChild(document.createTextNode(txt)); row.appendChild(i); };
+    const dv = channel.views - lastSeen.views, ds = channel.subs - lastSeen.subs;
+    item((dv >= 0 ? "+" : "") + fmt(dv), "views"); item((ds >= 0 ? "+" : "") + fmt(ds), ds === 1 || ds === -1 ? "subscriber" : "subscribers");
+    let top = null, topG = 0; videos.forEach(v => { const g = v.views - ((lastSeen.v || {})[v.id] ?? v.views); if (g > topG) { topG = g; top = v; } });
+    if (top) item("+" + fmt(topG), "on “" + top.title + "”");
+    const hrs = (Date.now() - lastSeen.t) / 3600e3;
+    $("sinceH").textContent = "Since you last opened (" + (hrs < 24 ? Math.round(hrs) + "h" : Math.round(hrs / 24) + "d") + " ago)";
+    $("since").hidden = false;
+  } else sinceDone = true;
+  const v = {}; videos.forEach(x => v[x.id] = x.views);
+  store.set("oreokStudio.lastSeen", { t: Date.now(), subs: channel.subs, views: channel.views, v });
+}
+$("sinceX").addEventListener("click", () => $("since").hidden = true);
+function rate(key) {
+  const pts = samples; if (pts.length < 2) return null;
+  const b = pts[pts.length - 1], a = pts.find(x => x.t >= b.t - 7 * 864e5) || pts[0], days = (b.t - a.t) / 864e5;
+  if (days >= 0.25) return (b[key] - a[key]) / days;
+  if (key === "subs" && daily.length) { const n = daily.reduce((s, r) => s + (r.subscribersGained || 0) - (r.subscribersLost || 0), 0); return n / daily.length; }
+  return null;
+}
+function goals(s) {
+  const set = (id, bar, eta, cur, target, key) => {
+    $(id).textContent = fmt(cur) + " / " + fmt(target); $(bar).style.width = Math.min(100, cur / target * 100) + "%";
+    if (!eta) return; if (cur >= target) { $(eta).textContent = "Goal reached!"; return; }
+    const r = rate(key);
+    $(eta).textContent = r && r > 0 ? fmt(target - cur) + " to go · about " + Math.ceil((target - cur) / r) + " days at your pace (" + r.toFixed(1) + "/day)" : fmt(target - cur) + " to go";
+  };
+  set("g500", "b500", "e500", s.subs, 500, "subs"); set("g1k", "b1k", "e1k", s.subs, 1000, "subs"); set("g25", "b25", null, s.views, 25000, "views");
+}
+function chart() {
+  if (page !== "home") return;
+  const svg = $("chart"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const W = 600, H = 170, P = 20;
+  let pts;
+  if (metric === "dviews" || metric === "dsubs") pts = daily.map(r => ({ t: new Date(r.day + "T12:00").getTime(), v: metric === "dviews" ? r.views : (r.subscribersGained || 0) - (r.subscribersLost || 0) }));
+  else pts = samples.slice(-600).map(x => ({ t: x.t, v: x[metric] }));
+  if (pts.length < 2) { svg.appendChild(Object.assign(sv("text", { x: 10, y: 85 }), { textContent: channel ? "Collecting…" : "Connect to YouTube to see this." })); $("chartNote").textContent = ""; return; }
+  const xs = pts.map(p => p.t), ys = pts.map(p => p.v), x0 = Math.min(...xs), x1 = Math.max(...xs);
+  const bars = metric.startsWith("d"), y0 = bars ? Math.min(0, ...ys) : Math.min(...ys), y1 = Math.max(...ys, y0 + 1);
+  const sx = t => P + (t - x0) / Math.max(1, x1 - x0) * (W - 2 * P), sy = v => H - P - (v - y0) / Math.max(1, y1 - y0) * (H - 2 * P);
+  for (let i = 0; i <= 3; i++) { const y = P + i * (H - 2 * P) / 3; svg.appendChild(sv("line", { x1: P, x2: W - P, y1: y, y2: y, stroke: "#2a2a33" })); }
+  if (bars) {
+    const bw = Math.max(3, (W - 2 * P) / pts.length - 4);
+    pts.forEach(p => { const y = sy(Math.max(0, p.v)), yb = sy(Math.min(0, p.v)); const r = sv("rect", { x: sx(p.t) - bw / 2, y, width: bw, height: Math.max(1, yb - y), rx: 2, fill: p.v < 0 ? "#ff8a3b" : "#ff3b3b" }); const ti = sv("title", {}); ti.textContent = new Date(p.t).toLocaleDateString([], { month: "short", day: "numeric" }) + ": " + fmt(p.v); r.appendChild(ti); svg.appendChild(r); });
+  } else {
+    const d = pts.map((p, i) => (i ? "L" : "M") + sx(p.t).toFixed(1) + " " + sy(p.v).toFixed(1)).join(" ");
+    svg.appendChild(sv("path", { d: d + ` L${sx(x1)} ${H - P} L${sx(x0)} ${H - P} Z`, fill: "rgba(255,59,59,.15)" }));
+    svg.appendChild(sv("path", { d, fill: "none", stroke: "#ff3b3b", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
+  }
+  const lb = (txt, x, y, a) => svg.appendChild(Object.assign(sv("text", { x, y, "text-anchor": a }), { textContent: txt }));
+  lb(fmt(y1), P, 13, "start"); lb(fmt(y0), P, H - 5, "start");
+  lb(new Date(x1).toLocaleDateString([], { month: "short", day: "numeric" }), W - P, H - 5, "end");
+  const tot = ys.reduce((a, b) => a + b, 0);
+  $("chartNote").textContent = bars ? fmt(tot) + (metric === "dviews" ? " views" : " net subscribers") + " in the last 28 days (YouTube Analytics, about a day behind)." : pts.length + " live readings since " + new Date(x0).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ".";
+}
+const SRC = { SHORTS: "Shorts feed", YT_SEARCH: "YouTube search", SUBSCRIBER: "Subscribers", YT_CHANNEL: "Your channel page", RELATED_VIDEO: "Suggested", EXT_URL: "Other websites", NO_LINK_OTHER: "Direct / unknown", PLAYLIST: "Playlists", NOTIFICATION: "Notifications", END_SCREEN: "End screens", HASHTAGS: "Hashtags", YT_OTHER_PAGE: "Other YouTube", SOUND_PAGE: "Sound page", ANNOTATION: "Cards", CAMPAIGN_CARD: "Campaigns" };
+function renderSources(rows) {
+  const box = $("sources"); box.textContent = "";
+  const tot = rows.reduce((s, r) => s + r.views, 0); if (!tot) { box.appendChild(el("div", "note", "No views in the last 28 days yet.")); return; }
+  rows.slice(0, 6).forEach(r => { const d = el("div", "src"); d.appendChild(el("span", "", SRC[r.insightTrafficSourceType] || r.insightTrafficSourceType)); const b = el("div", "b"), i = el("i"); i.style.width = (r.views / tot * 100) + "%"; b.appendChild(i); d.appendChild(b); d.appendChild(el("span", "mono", pct(r.views / tot))); box.appendChild(d); });
+}
+const typeOf = v => v.live ? "live" : v.dur && v.dur <= 180 ? "short" : "video";
+const TYPE_NAME = { short: "Short", video: "Video", live: "Live" };
+let wallType = store.get("oreokStudio.wallType", "short"), boardType = "short";
+function sorted() {
+  const v = videos.filter(x => wallType === "all" || typeOf(x) === wallType);
+  const keyOf = { new: x => new Date(x.publishAt || x.published).getTime(), views: x => x.views, hot: x => hourGain(x.id) ?? -1, ret: x => (an[x.id] && an[x.id].averageViewPercentage) || -1 };
+  return v.sort((a, b) => keyOf[sortBy](b) - keyOf[sortBy](a));
+}
+let prevViews = {};
+const cardMaps = { wall: new Map(), miniWall: new Map() };
+function renderWall() {
+  const wall = $("wall");
+  if (!videos.length) { cardMaps.wall.clear(); wall.textContent = ""; wall.appendChild(el("div", "note", channel ? "No uploads found." : "Your Shorts show up here once you're connected.")); renderMini(); return; }
+  placeCards(wall, cardMaps.wall, sorted());
+  videos.forEach(v => prevViews[v.id] = v.views);
+  renderMini();
+}
+function placeCards(box, map, list) {
+  const keep = new Set(list.map(v => v.id));
+  for (const [id, c] of map) if (!keep.has(id)) { c.root.remove(); map.delete(id); }
+  if (box.firstChild && !box.firstChild.classList.contains("short")) box.textContent = "";
+  const hotMax = Math.max(0, ...videos.map(x => hourGain(x.id) || 0));
+  list.forEach((v, idx) => {
+    let c = map.get(v.id); if (!c) { c = makeCard(v); map.set(v.id, c); }
+    updateCard(c, v, hotMax);
+    if (box.children[idx] !== c.root) box.insertBefore(c.root, box.children[idx] || null);
+  });
+}
+function makeCard(v) {
+  const c = {}; const b = c.root = el("button", "short"); b.type = "button";
+  const th = el("div", "thumb" + (typeOf(v) === "short" ? "" : " wide")); c.img = el("img"); c.img.alt = ""; c.img.loading = "lazy"; c.img.decoding = "async"; c.img.onerror = () => { if (v.thumbLo && c.img.src !== v.thumbLo) c.img.src = v.thumbLo; else c.img.style.visibility = "hidden"; }; th.appendChild(c.img);
+  c.svg = sv("svg", { "aria-hidden": "true" }); th.appendChild(c.svg);
+  c.tl = el("div", "tl"); th.appendChild(c.tl);
+  const bl = el("div", "bl"); c.views = el("span"); c.dur = el("small"); bl.append(c.views, c.dur); th.appendChild(bl);
+  b.appendChild(th);
+  const m = el("div", "meta"); c.title = el("div", "t"); m.appendChild(c.title);
+  const st = el("div", "stats"); c.stat = {};
+  ["Watched", "Avg", "Stayed", "Last hr", "Likes", "Subs"].forEach(k => { const s2 = el("span", "", k + " "); c.stat[k] = el("b", "", "—"); s2.appendChild(c.stat[k]); st.appendChild(s2); });
+  m.appendChild(st); c.foot = el("div", "note"); m.appendChild(c.foot); b.appendChild(m);
+  b.addEventListener("click", () => openDetail(v.id));
+  return c;
+}
+function updateCard(c, v, hotMax) {
+  const a = an[v.id] || {}, r = ret[v.id], hg = hourGain(v.id), sch = v.privacy !== "public";
+  c.root.setAttribute("aria-label", v.title);
+  if (c.title.textContent !== v.title) c.title.textContent = v.title;
+  if (thumbs[v.id] && c.img.getAttribute("src") !== thumbs[v.id]) { c.img.style.visibility = ""; c.img.src = thumbs[v.id]; }
+  const rk = r ? r.t + ":" + r.pts.length : "";
+  if (c.rk !== rk) { c.rk = rk; c.res = r ? drawLine(c.svg, r, false) : null; }
+  const tl = (sch ? (v.publishAt && new Date(v.publishAt) > new Date() ? "Scheduled " + new Date(v.publishAt).toLocaleDateString([], { month: "short", day: "numeric" }) : v.privacy) : "") + "|" + (hg && hg === hotMax && hg > 0 ? "hot" : "");
+  if (c.tlk !== tl) { c.tlk = tl; c.tl.textContent = ""; const [a1, a2] = tl.split("|"); if (a1) c.tl.appendChild(el("span", "chip sch", a1)); if (a2) c.tl.appendChild(el("span", "chip hot", "🔥 hot")); }
+  const vt = fmt(v.views) + " views";
+  if (c.vt !== vt) {
+    const pv = prevViews[v.id]; c.vt = vt; c.views.textContent = vt; c.views.className = "";
+    if (pv != null && v.views > pv) { void c.views.offsetWidth; c.views.className = "bump"; c.views.appendChild(el("span", "gain", "+" + fmt(v.views - pv))); }
+  }
+  c.dur.textContent = (typeOf(v) === "short" ? "" : TYPE_NAME[typeOf(v)] + " · ") + secs(v.dur);
+  const set = (k, val) => { if (c.stat[k].textContent !== val) c.stat[k].textContent = val; };
+  set("Watched", a.averageViewPercentage != null ? Math.round(a.averageViewPercentage) + "%" : "—");
+  set("Avg", a.averageViewDuration != null ? a.averageViewDuration + "s" : "—");
+  set("Stayed", a.engagedViews != null && a.views ? pct(a.engagedViews / a.views) : "—");
+  set("Last hr", hg != null ? "+" + fmt(hg) : "—");
+  set("Likes", fmt(v.likes)); set("Subs", a.subscribersGained != null ? "+" + fmt(a.subscribersGained) : "—");
+  const ft = c.res && c.res.moments[0] ? "Most swipe off at " + secs(c.res.moments[0].x * v.dur) : sch ? "" : r ? (r.pts.length ? "No big swipe-off spot" : "YouTube hasn't sent retention for this one yet") : "Loading retention…";
+  if (c.foot.textContent !== ft) { c.foot.textContent = ft; c.foot.className = c.res && c.res.moments[0] ? "swipe" : "note"; }
+}
+function renderPlan() {
+  const tb = $("plan"); tb.textContent = "";
+  const now = Date.now(), soon = videos.filter(v => new Date(v.publishAt || v.published).getTime() > now - 3 * 864e5).sort((a, b) => new Date(a.publishAt || a.published) - new Date(b.publishAt || b.published));
+  let clash = 0;
+  soon.forEach(v => {
+    const when = new Date(v.publishAt || v.published), day = dstr(when), k = kind(v.title);
+    const dup = k !== "Other" && soon.some(o => o !== v && dstr(new Date(o.publishAt || o.published)) === day && kind(o.title) === k); if (dup) clash++;
+    const tr = el("tr");
+    tr.appendChild(el("td", "mono", when.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })));
+    tr.appendChild(el("td", "", v.title));
+    const c3 = el("td", dup ? "err" : "", k + (dup ? " ⚠ same type that day" : "")); tr.appendChild(c3);
+    tr.appendChild(el("td", "", v.privacy === "public" ? "Live" : v.publishAt ? "Scheduled" : v.privacy));
+    tb.appendChild(tr);
+  });
+  if (!soon.length) { const tr = el("tr"); const td = el("td", "note", channel ? "Nothing scheduled and nothing posted in the last 3 days." : "Connect to see your schedule."); td.colSpan = 4; tr.appendChild(td); tb.appendChild(tr); }
+  $("planNote").textContent = clash ? "Two Shorts of the same type are on the same day. Move one in Studio to keep each day different." : "Pulled from YouTube. Two Shorts of the same type on one day get flagged.";
+}
+function openDetail(id) {
+  const v = videos.find(x => x.id === id); if (!v) return; openId = id;
+  const a = an[id] || {}, r = ret[id];
+  $("dTitle").textContent = v.title; $("dImg").src = v.thumb || thumbs[id] || ""; $("dImg").onerror = () => { if (v.thumbLo && $("dImg").src !== v.thumbLo) $("dImg").src = v.thumbLo; };
+  $("dBig").classList.toggle("wide", typeOf(v) !== "short");
+  const big = $("dBig"); big.querySelectorAll("svg").forEach(s => s.remove());
+  const svg = sv("svg", { role: "img", "aria-label": "Retention line" }); big.insertBefore(svg, $("dTip"));
+  if (player && player._vid !== id) stopPlayer();
+  const res = r ? drawLine(svg, r, true) : null;
+  if (r && res && typeOf(v) === "short") addMarks(svg, r, v, res);
+  drawTimeline(r, v, res);
+  $("dPlayNote").textContent = "";
+  const ax = $("dAxis"); ax.textContent = ""; [0, .25, .5, .75, 1].forEach(f => ax.appendChild(el("span", "", secs(f * v.dur))));
+  const tip = $("dTip");
+  svg.onpointermove = e => {
+    if (!r || !r.pts.length) return; const bx = svg.getBoundingClientRect(); const fx = Math.min(1, Math.max(0, ((e.clientX - bx.left) / bx.width * 90 - 4) / 82));
+    const p = at(r, fx); tip.style.display = "block"; tip.style.left = Math.min(78, Math.max(22, (4 + p[0] * 82) / 90 * 100)) + "%";
+    tip.textContent = secs(p[0] * v.dur) + " · " + Math.round(p[1] * 100) + "% still watching";
+  };
+  svg.onpointerleave = () => tip.style.display = "none";
+  const S = $("dStats"); S.textContent = "";
+  const stat = (lab, val, sm) => { const d = el("div", "stat"); d.appendChild(el("span", "", lab)); d.appendChild(el("b", "", val)); if (sm) d.appendChild(el("small", "", sm)); S.appendChild(d); };
+  stat("Views (live)", fmt(v.views), hourGain(id) != null ? "+" + fmt(hourGain(id)) + " in the last hour" : "");
+  const avgOf = k => { const xs = Object.values(an).map(o => o[k]).filter(x => x != null); return xs.length ? xs.reduce((s2, x) => s2 + x, 0) / xs.length : null; };
+  const cmp = (val, avg, unit) => val == null || avg == null ? "" : (val >= avg ? "▲ " : "▼ ") + "your avg " + Math.round(avg) + unit;
+  stat("Avg watched", a.averageViewPercentage != null ? Math.round(a.averageViewPercentage) + "%" : "—", cmp(a.averageViewPercentage, avgOf("averageViewPercentage"), "%") || "over 100% means people rewatch");
+  stat("Avg watch time", a.averageViewDuration != null ? a.averageViewDuration + "s" : "—", "of " + v.dur + "s" + (cmp(a.averageViewDuration, avgOf("averageViewDuration"), "s") ? " · " + cmp(a.averageViewDuration, avgOf("averageViewDuration"), "s") : ""));
+  stat("Stayed to watch", a.engagedViews != null && a.views ? pct(a.engagedViews / a.views) : "—", "the rest swiped away early");
+  stat("Watch time", a.estimatedMinutesWatched != null ? fmt(Math.round(a.estimatedMinutesWatched)) + " min" : "—");
+  stat("Still watching at 3s", r && r.pts.length ? Math.round(at(r, 3 / Math.max(1, v.dur))[1] * 100) + "%" : "—", "your hook");
+  stat("Likes", fmt(v.likes), v.views ? pct(v.likes / v.views, 1) + " of viewers" : "");
+  stat("Subs gained", a.subscribersGained != null ? "+" + fmt(a.subscribersGained) : "—", a.subscribersGained != null && a.views ? (a.subscribersGained / a.views * 1000).toFixed(1) + " per 1K views" : "");
+  stat("Shares · comments", fmt(a.shares) + " · " + fmt(v.comments));
+  if (res && res.relAvg != null) stat("Vs similar Shorts", res.relAvg >= 0.6 ? "Above avg" : res.relAvg >= 0.4 ? "Average" : "Below avg", "YouTube's own comparison");
+  const M = $("dMoments"); M.textContent = "";
+  if (res && res.moments.length) res.moments.forEach(m => { const d = el("button", "moment"); d.type = "button"; d.appendChild(el("b", "", secs(m.x * v.dur))); d.appendChild(el("span", "", Math.round(m.lost * 100) + "% of viewers swiped away between " + secs(m.x * v.dur) + " and " + secs(m.x2 * v.dur) + " · ▶ play this bit")); d.addEventListener("click", () => playDetail(Math.max(0, m.x * v.dur - 2))); M.appendChild(d); });
+  else M.appendChild(el("div", "note", r ? (r.pts.length ? "No big swipe-off spots. People leave slowly and evenly." : "YouTube hasn't sent the retention graph for this Short through its API yet" + (r.err ? " (" + r.err + ")" : "") + ". Watch %, watch time and stayed % still work. It checks again every 2 hours.") : "Loading…"));
+  $("dNote").textContent = "Red dashed lines show where people swipe away. Hover to see how many are still watching at each second, or press Play to watch the Short with the lines. Retention updates about once a day.";
+  $("dStudio").href = "https://studio.youtube.com/video/" + id + "/analytics/tab-overview/period-default";
+  $("dWatchLink").href = "https://www.youtube.com/shorts/" + id;
+  $("drawer").classList.add("open"); $("dClose").focus();
+  if (!r) loadRetention(id).then(() => { if (openId === id) openDetail(id); renderWall(); }).catch(() => {});
+}
+let player = null, playTimer = null, ytApi = null;
+function loadYT() {
+  if (ytApi) return ytApi;
+  ytApi = new Promise((res, rej) => {
+    if (window.YT && YT.Player) return res();
+    const t = setTimeout(() => { ytApi = null; rej(new Error("timeout")); }, 12000);
+    window.onYouTubeIframeAPIReady = () => { clearTimeout(t); res(); };
+    const sc = document.createElement("script"); sc.src = "https://www.youtube.com/iframe_api"; sc.onerror = () => { clearTimeout(t); ytApi = null; rej(new Error("blocked")); }; document.head.appendChild(sc);
+  });
+  return ytApi;
+}
+function stopPlayer() {
+  clearInterval(playTimer); playTimer = null;
+  if (player) { try { player.destroy(); } catch (e) {} player = null; }
+  $("dPlayer").textContent = ""; $("dBig").classList.remove("playing"); $("dPlay").textContent = "▶ Play with swipe lines";
+  setHead(null);
+}
+function setHead(f) { document.querySelectorAll(".playhead").forEach(h => { if (f == null) h.style.display = "none"; else { const x = +h.dataset.x0 + f * +h.dataset.w; h.style.display = ""; h.setAttribute("x1", x); h.setAttribute("x2", x); } }); }
+async function playDetail(seekTo) {
+  const v = videos.find(x => x.id === openId); if (!v) return;
+  if (player && seekTo != null) { try { player.seekTo(seekTo, true); player.playVideo(); } catch (e) {} return; }
+  if (player) { stopPlayer(); return; }
+  $("dPlayNote").textContent = "Loading player…";
+  try { await loadYT(); } catch (e) { $("dPlayNote").textContent = "Couldn't load YouTube's player. Use Watch on YouTube instead."; return; }
+  if (openId !== v.id) return;
+  const host = el("div"); $("dPlayer").textContent = ""; $("dPlayer").appendChild(host);
+  $("dBig").classList.add("playing"); $("dPlay").textContent = "■ Stop";
+  player = new YT.Player(host, { videoId: v.id, playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1, start: Math.floor(seekTo || 0) },
+    events: {
+      onReady: () => { $("dPlayNote").textContent = "Watch the yellow line. When it hits a red line, that's where people swipe away."; try { player.playVideo(); } catch (e) {} },
+      onError: () => { stopPlayer(); $("dPlayNote").textContent = "YouTube won't play this one inside the app. Use Watch on YouTube."; }
+    } });
+  player._vid = v.id;
+  playTimer = setInterval(() => { try { const t = player.getCurrentTime(), d = player.getDuration() || v.dur; if (d) setHead(Math.min(1, t / d)); } catch (e) {} }, 150);
+}
+$("dPlay").addEventListener("click", () => playDetail());
+function addMarks(svg, r, v, res) {
+  const p = r.pts, X = x => 4 + x * 82;
+  res.moments.forEach((m, i) => {
+    const x = X(p[m.i + 1][0]);
+    svg.appendChild(sv("line", { x1: x, x2: x, y1: 10, y2: 152, stroke: "var(--accent)", "stroke-width": 2.5, "stroke-dasharray": "5 4", "vector-effect": "non-scaling-stroke" }));
+    const lab = "-" + Math.round(m.lost * 100) + "% · " + secs(m.x * v.dur), cx = Math.min(75, Math.max(15, x));
+    svg.appendChild(sv("rect", { x: cx - 13, y: 12 + i * 9, width: 26, height: 7, rx: 1.5, fill: "var(--accent)" }));
+    const tx = sv("text", { x: cx, y: 17.2 + i * 9, "text-anchor": "middle", fill: "#fff", "font-size": "4.2", "font-weight": "700", "font-family": "JetBrains Mono, monospace" }); tx.textContent = lab; svg.appendChild(tx);
+  });
+  const h = sv("line", { class: "playhead", y1: 6, y2: 156, stroke: "var(--warn)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = 4; h.dataset.w = 82; h.style.display = "none"; svg.appendChild(h);
+}
+function drawTimeline(r, v, res) {
+  const svg = $("dTimeline"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+  svg.onpointermove = svg.onpointerleave = svg.onclick = null;
+  const L = 56, Rr = 985, T = 34, B = 170, W = Rr - L;
+  if (!r || !res) { const t = sv("text", { x: 500, y: 110, "text-anchor": "middle" }); t.textContent = r ? "YouTube hasn't sent the swipe-off data for this Short yet. It checks again every 2 hours." : "Loading…"; svg.appendChild(t); return; }
+  const p = r.pts, maxW = Math.max(1, ...p.map(x => x[1])), X = x => L + x * W, Y = w => B - (w / maxW) * (B - T);
+  [0, .25, .5, .75, 1].forEach(f => { const y = Y(f * maxW); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255,.08)" })); const t = sv("text", { x: L - 8, y: y + 4, "text-anchor": "end" }); t.textContent = Math.round(f * maxW * 100) + "%"; svg.appendChild(t); });
+  const d = p.map((q2, i) => (i ? "L" : "M") + X(q2[0]).toFixed(1) + " " + Y(q2[1]).toFixed(1)).join(" ");
+  svg.appendChild(sv("path", { d: d + ` L${X(p[p.length - 1][0])} ${B} L${X(p[0][0])} ${B} Z`, fill: "rgba(242,193,78,.10)" }));
+  res.segs.forEach(sg => svg.appendChild(sv("line", { x1: X(p[sg.i - 1][0]), y1: Y(p[sg.i - 1][1]), x2: X(p[sg.i][0]), y2: Y(p[sg.i][1]), stroke: sg.col, "stroke-width": 4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })));
+  res.segs.forEach(sg => svg.appendChild(sv("rect", { x: X(p[sg.i - 1][0]), y: B + 14, width: Math.max(1, X(p[sg.i][0]) - X(p[sg.i - 1][0]) + .6), height: 16, fill: sg.col })));
+  const ht = sv("text", { x: L - 8, y: B + 27, "text-anchor": "end" }); ht.textContent = "swipes"; svg.appendChild(ht);
+  res.moments.forEach((m, i) => {
+    const x = X(p[m.i + 1][0]);
+    svg.appendChild(sv("line", { x1: x, x2: x, y1: T - 8, y2: B + 30, stroke: "var(--accent)", "stroke-width": 2.5, "stroke-dasharray": "6 5", "vector-effect": "non-scaling-stroke" }));
+    const lab = "-" + Math.round(m.lost * 100) + "% at " + secs(m.x * v.dur), w = lab.length * 8.6 + 14, bx = Math.min(Rr - w, Math.max(L, x - w / 2));
+    svg.appendChild(sv("rect", { x: bx, y: 2, width: w, height: 22, rx: 4, fill: "var(--accent)" }));
+    const t = sv("text", { x: bx + w / 2, y: 18, "text-anchor": "middle", class: "lbl" }); t.textContent = lab; svg.appendChild(t);
+  });
+  for (let k = 0; k <= 6; k++) { const f = k / 6, t = sv("text", { x: X(f), y: 232, "text-anchor": k === 0 ? "start" : k === 6 ? "end" : "middle" }); t.textContent = secs(f * v.dur); svg.appendChild(t); }
+  const h = sv("line", { class: "playhead", y1: T - 8, y2: B + 30, stroke: "var(--warn)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = L; h.dataset.w = W; h.style.display = "none"; svg.appendChild(h);
+  const tip = $("dTlTip");
+  const fx = e => { const b2 = svg.getBoundingClientRect(); return Math.min(1, Math.max(0, ((e.clientX - b2.left) / b2.width * 1000 - L) / W)); };
+  svg.onpointermove = e => { const q2 = at(r, fx(e)); tip.style.display = "block"; tip.style.left = Math.min(90, Math.max(10, X(q2[0]) / 10)) + "%"; tip.textContent = secs(q2[0] * v.dur) + " · " + Math.round(q2[1] * 100) + "% still watching"; };
+  svg.onpointerleave = () => tip.style.display = "none";
+  svg.onclick = e => playDetail(fx(e) * v.dur);
+}
+function closeDetail() { stopPlayer(); $("drawer").classList.remove("open"); openId = null; }
+$("dClose").addEventListener("click", closeDetail);
+$("drawer").addEventListener("click", e => { if (e.target === $("drawer")) closeDetail(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
+document.querySelectorAll("[data-t]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === wallType); b.addEventListener("click", () => { wallType = b.dataset.t; store.set("oreokStudio.wallType", wallType); document.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }); });
+document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { sortBy = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }));
+document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { metric = b.dataset.m; document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); chart(); }));
+
+// ---------------- live loop ----------------
+function status(txt, cls) { $("liveTxt").textContent = txt; $("dot").className = "dot" + (cls ? " " + cls : ""); }
+function handleErr(e) {
+  if (e && e.auth) { status("Sign-in needed. See Settings.", "err"); showSetup(/Not signed in/i.test(e.message) ? "Press Sign in with Google." : friendly(e.message)); stop(); return; }
+  if (e && e.net) { status("Offline. Retrying shortly…", "err"); return; }
+  if (e && (e.reason === "accessNotConfigured" || /has not been used|is disabled|SERVICE_DISABLED/i.test(e.message || ""))) { status("Turn on the YouTube APIs in Google Cloud.", "err"); showSetup("Google says the YouTube Data API or YouTube Analytics API is turned off in your Cloud project. Turn both on, then press Refresh."); return; }
+  if (e && e.reason === "quotaExceeded") { status("YouTube's daily limit hit. Back tomorrow.", "err"); return; }
+  status("YouTube error: " + (e && e.message || e), "err");
+}
+let timer = null, anTimer = null, busy = false, busyAt = 0, slowBusy = false, lastOk = 0, nextAt = 0, sources = [];
+function interval() { const hidden = document.visibilityState === "hidden"; const u = units(); return u > 8500 ? 120e3 : hidden ? 60e3 : u > 6000 ? 30e3 : 15e3; }
+function saveCache() { store.set(CKEY, { channel, videos, an, daily, sources, ids }); }
+function loadCache() {
+  const c = store.get(CKEY, null); if (!c || !c.channel) return false;
+  channel = c.channel; videos = c.videos || []; an = c.an || {}; daily = c.daily || []; sources = c.sources || []; ids = c.ids || [];
+  videos.forEach(v => prevViews[v.id] = v.views);
+  renderKpis(true); renderWall(); renderPlan(); renderBoard(); renderAnKpis(); chart(); if (sources.length) renderSources(sources);
+  if (daily.length) { const mins = daily.reduce((a, r) => a + (r.estimatedMinutesWatched || 0), 0); $("kWatch").textContent = fmt(Math.round(mins / 6) / 10) + " h"; weekKpi(); }
+  return true;
+}
+async function pool(items, n, fn) { const q2 = items.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q2.length) await fn(q2.shift()); })); }
+async function tick() {
+  if (busy && Date.now() - busyAt < 90e3) return; busy = true; busyAt = Date.now();
+  try {
+    if (!channel || !channel.uploads) { await loadChannel(); await loadVideos(); }
+    else await Promise.all([loadChannel(), loadVideos()]);
+    renderKpis(); renderWall(); renderPlan(); renderBoard(); saveCache(); sinceStrip();
+    lastOk = Date.now(); $("dot").className = "dot on";
+    const need = videos.filter(v => !thumbs[v.id]);
+    if (need.length) { await pool(need, 4, v => loadThumb(v).catch(() => {})); renderWall(); if (openId) $("dImg").src = thumbs[openId] || ""; }
+  } catch (e) { handleErr(e); }
+  busy = false;
+}
+async function slow() {
+  if (slowBusy) return; slowBusy = true;
+  lastSlow = Date.now();
+  try {
+    await loadAnalytics(); chart(); renderWall(); renderBoard(); renderAnKpis(); saveCache();
+    const pub = sorted().filter(v => v.privacy === "public");
+    let authErr = null;
+    await pool(pub, 3, async v => { if (authErr) return; try { await loadRetention(v.id); renderWall(); } catch (e) { if (e.auth) authErr = e; } });
+    if (authErr) throw authErr;
+    if (channel) goals({ subs: channel.subs, views: channel.views });
+  } catch (e) { handleErr(e); }
+  slowBusy = false;
+}
+function loop() { clearTimeout(timer); timer = setTimeout(async () => { await tick(); loop(); }, interval()); nextAt = Date.now() + interval(); }
+setInterval(() => {
+  if (!lastOk || !timer) return;
+  const ago = Math.round((Date.now() - lastOk) / 1000), nx = Math.max(0, Math.round((nextAt - Date.now()) / 1000));
+  if ($("dot").className.includes("err")) return;
+  $("liveTxt").textContent = "Live · updated " + (ago < 3 ? "just now" : ago + "s ago") + (busy ? " · checking…" : " · next check in " + nx + "s");
+}, 1000);
+let lastSlow = 0;
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && timer && Date.now() - lastOk > 10e3) { tick().then(loop); if (Date.now() - lastSlow > 20 * 60e3) slow(); } });
+setInterval(() => { if (timer && Date.now() - lastOk > 5 * 60e3 && !busy) { tick().then(loop); } }, 60e3);
+function stop() { clearTimeout(timer); clearInterval(anTimer); timer = anTimer = null; }
+async function go() {
+  stop(); $("refresh").hidden = false; $("signOut").hidden = false; $("setup").hidden = true; if (page === "settings") show("home");
+  if (!lastOk) status(channel ? "Showing your last numbers · connecting…" : "Connecting to YouTube…");
+  await tick(); loop(); slow();
+  anTimer = setInterval(slow, 20 * 60e3);
+}
+$("refresh").addEventListener("click", async () => { if (busy) return; await tick(); if (timer) loop(); if (openId) { await loadRetention(openId, true).catch(() => {}); openDetail(openId); } slow(); });
+$("signOut").addEventListener("click", async () => { stop(); try { await local("/api/signout", { method: "POST" }); } catch (e) {} tok = { access: "", exp: 0 }; $("refresh").hidden = $("signOut").hidden = true; $("acctNote").textContent = "Signed out."; status("Signed out"); showSetup(""); });
+let lastStatus = null;
+function showSetup(msg, st) {
+  st = st || lastStatus || {}; $("setup").hidden = false; show("settings"); $("cid").value = st.clientId || DEFAULT_CID;
+  $("csec").value = ""; $("csec").placeholder = st.configured ? "Saved ✓ (only paste again to change it)" : "Paste the secret from Google Cloud (starts with GOCSPX-)";
+  $("authMsg").textContent = msg || "";
+}
+$("connectBtn").addEventListener("click", async () => {
+  const msg = t => $("authMsg").textContent = t;
+  const cid = $("cid").value.trim(), sec = $("csec").value.replace(/\s+/g, "");
+  if (!cid.endsWith(".apps.googleusercontent.com")) { msg("That Client ID doesn't look right. It ends in .apps.googleusercontent.com"); return; }
+  msg("Checking…");
+  let st = {};
+  try { st = (await local("/api/status")).json || {}; } catch (e) { msg("The helper isn't running. Close this window and open oreok Studio from your desktop icon."); return; }
+  if (!sec && !st.configured) { $("csec").classList.add("bad"); $("csec").focus(); msg("⬆ Paste your client secret into the box first. It starts with GOCSPX- and it's on the Google Cloud page where you made the key."); return; }
+  if (sec && !/^GOCSPX-/.test(sec)) { $("csec").classList.add("bad"); msg("That doesn't look like a client secret. It should start with GOCSPX-"); return; }
+  try {
+    if (sec || cid !== st.clientId) {
+      msg("Saving your key…");
+      const r = await local("/api/setup", { method: "POST", body: { clientId: cid, clientSecret: sec } });
+      if (r.status !== 200) { msg("Couldn't save your key: " + ((r.json && r.json.error) || "error " + r.status)); return; }
+    }
+  } catch (e) { msg("Couldn't save your key: " + e.message); return; }
+  msg("Opening Google sign-in… pick the account that owns oreok. If Google says the app isn't verified, press Continue.");
+  location.assign("/auth/start");
+});
+$("csec").addEventListener("input", () => $("csec").classList.remove("bad"));
+$("csec").addEventListener("keydown", e => { if (e.key === "Enter") $("connectBtn").click(); });
+$("alertBtn").addEventListener("click", async () => { try { await Notification.requestPermission(); } catch (e) {} alertLabel(); });
+function alertLabel() { const b = $("alertBtn"); if (!("Notification" in window)) { b.hidden = true; return; } b.textContent = Notification.permission === "granted" ? "🔔 Sub alerts are on" : Notification.permission === "denied" ? "🔕 Alerts blocked in Edge settings" : "🔔 Turn on sub alerts"; b.disabled = Notification.permission !== "default"; }
+
+// ---------------- pages ----------------
+function show(p) {
+  page = p; store.set("oreokStudio.page", p);
+  document.querySelectorAll(".page").forEach(x => x.hidden = x.dataset.page !== p);
+  document.querySelectorAll(".nav button").forEach(b => { if (b.dataset.p === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (p === "home" || p === "analytics") chart();
+  window.scrollTo(0, 0);
+}
+document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => show(b.dataset.p)));
+document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+function renderMini() {
+  const box = $("miniWall"); if (!box) return;
+  const list = videos.filter(v => v.privacy === "public" && typeOf(v) === "short").sort((a, b) => (hourGain(b.id) ?? -1) - (hourGain(a.id) ?? -1) || b.views - a.views).slice(0, 4);
+  if (!list.length) { cardMaps.miniWall.clear(); box.textContent = ""; box.appendChild(el("div", "note", channel ? "No public Shorts yet." : "Shows up once you're connected.")); return; }
+  placeCards(box, cardMaps.miniWall, list);
+}
+function renderAnKpis() {
+  const box = $("anKpis"); box.textContent = ""; if (!daily.length) return;
+  const sum = k => daily.reduce((a, r) => a + (r[k] || 0), 0);
+  const views = sum("views"), mins = sum("estimatedMinutesWatched"), g = sum("subscribersGained"), l = sum("subscribersLost");
+  [["Views", fmt(views), "last 28 days"], ["Watch time", fmt(Math.round(mins / 6) / 10) + " h", fmt(Math.round(mins)) + " minutes"], ["Subs gained", "+" + fmt(g), fmt(l) + " unsubscribed"], ["Net subs", (g - l >= 0 ? "+" : "") + fmt(g - l), views ? ((g - l) / views * 1000).toFixed(1) + " per 1K views" : ""], ["Avg per day", fmt(Math.round(views / daily.length)), "views"]]
+    .forEach(([lab, val, sub]) => { const d = el("div", "kpi"); d.append(el("div", "lab", lab), el("div", "val", val), el("div", "delta", sub)); box.appendChild(d); });
+}
+
+$("updBtn").addEventListener("click", async () => {
+  $("updMsg").textContent = "Checking for updates…";
+  try { const r = (await local("/api/update", { method: "POST" })).json || {}; $("updMsg").textContent = r.message || "Done"; if (r.updated) setTimeout(() => location.reload(), 3500); }
+  catch (e) { $("updMsg").textContent = "Couldn't check for updates right now."; }
+});
+// ---------------- connection check ----------------
+$("diagBtn").addEventListener("click", async () => {
+  const box = $("diag"); box.textContent = "";
+  const row = (ok, title, detail) => { const d = el("div", "idea"); d.appendChild(el("b", "", (ok === true ? "✅ " : ok === false ? "❌ " : "⚠️ ") + title)); if (detail) d.appendChild(el("span", "", detail)); box.appendChild(d); return ok; };
+  let st;
+  try { st = (await local("/api/status")).json || {}; row(true, "Helper is running"); } catch (e) { row(false, "Helper isn't running", "Close this window and open oreok Studio from the desktop icon."); return; }
+  row(!!st.configured, st.configured ? "Client secret saved" : "No client secret saved", st.configured ? "Client ID " + st.clientId.slice(0, 22) + "…" : "Paste it in Connect to YouTube above.");
+  if (!st.configured) return;
+  if (!row(!!st.signedIn, st.signedIn ? "Signed in to Google" : "Not signed in yet", st.signedIn ? "" : (st.lastError ? friendly(st.lastError) : "Press Sign in with Google above."))) return;
+  try { tok.exp = 0; await token(); row(true, "Google gave the app a fresh key"); } catch (e) { row(false, "Google refused the sign-in", friendly(e.message)); return; }
+  try { const c = await loadChannel(); row(true, "YouTube Data API works", "Found " + c.title + " (" + fmt(c.subs) + " subscribers)"); }
+  catch (e) { row(false, "YouTube Data API failed", e.reason === "accessNotConfigured" || /disabled|has not been used/i.test(e.message) ? "Turn on YouTube Data API v3 in Google Cloud (APIs & Services → Library)." : e.message); return; }
+  try { await api(q(AN, { ids: "channel==MINE", startDate: pday(new Date(Date.now() - 7 * 864e5)), endDate: pday(), metrics: "views" })); row(true, "YouTube Analytics API works", "Retention, watch time and swipe-offs will load."); }
+  catch (e) { row(false, "YouTube Analytics API failed", /disabled|has not been used/i.test(e.message) || e.reason === "accessNotConfigured" ? "Turn on YouTube Analytics API in Google Cloud (APIs & Services → Library)." : e.message); return; }
+  try { const pv = videos.find(v => v.privacy === "public"); if (pv) { const r = table(await anTry({ ids: "channel==MINE", startDate: "2020-01-01", endDate: pday(), filters: "video==" + pv.id }))[0]; row(!!r, r ? "Per-Short stats work" : "Per-Short stats came back empty", r ? "e.g. " + Math.round(r.averageViewPercentage || 0) + "% watched on “" + pv.title + "”" : "YouTube sometimes takes a day or two to have stats for new Shorts."); } }
+  catch (e) { row(false, "Per-Short stats failed", e.message); }
+  try { const pv = videos.filter(v => v.privacy === "public").sort((a, b) => b.views - a.views)[0]; if (pv) { const r = await loadRetention(pv.id, true); row(r.pts.length >= 3 ? true : null, r.pts.length >= 3 ? "Retention lines work" : "No retention graph from YouTube yet", r.pts.length >= 3 ? "" : "YouTube's API didn't send the swipe-off graph for “" + pv.title + "”" + (r.err ? " (" + r.err + ")" : "") + ". Everything else still works."); } }
+  catch (e) { row(false, "Retention failed", e.message); }
+  row(true, "Check finished", "If numbers still look old, press Refresh.");
+});
+
+// ---------------- best Shorts board ----------------
+function renderBoard() {
+  const tb = $("board"); tb.textContent = "";
+  const rows = videos.filter(v => v.privacy !== "private" && typeOf(v) === boardType && an[v.id] && an[v.id].views >= 10).map(v => {
+    const a = an[v.id]; return { v, a, watched: a.averageViewPercentage, stay: a.engagedViews != null && a.views ? a.engagedViews / a.views : null, subs: a.views ? (a.subscribersGained || 0) / a.views * 1000 : 0 };
+  });
+  const key = { subs: r => r.subs, views: r => r.v.views, ret: r => r.watched ?? -1, stay: r => r.stay ?? -1 }[boardBy];
+  rows.sort((a, b) => key(b) - key(a));
+  rows.forEach((r, i) => {
+    const tr = el("tr"); tr.style.cursor = "pointer"; tr.addEventListener("click", () => openDetail(r.v.id));
+    tr.appendChild(el("td", "mono rank", String(i + 1)));
+    const tdi = el("td", "bthumb"); const box = el("div", "bimg" + (boardType === "short" ? " tall" : "")); box.appendChild(thumbImg(r.v)); tdi.appendChild(box); tr.appendChild(tdi);
+    const tdt = el("td", "btitle"); tdt.appendChild(el("b", "", r.v.title)); tdt.appendChild(el("span", "note", new Date(r.v.publishAt || r.v.published).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) + " · " + secs(r.v.dur))); tr.appendChild(tdt);
+    tr.appendChild(el("td", "mono", fmt(r.v.views)));
+    tr.appendChild(el("td", "mono", r.watched != null ? Math.round(r.watched) + "%" : "—"));
+    tr.appendChild(el("td", "mono", r.a.averageViewDuration != null ? secs(r.a.averageViewDuration) : "—"));
+    tr.appendChild(el("td", "mono", r.stay != null ? pct(r.stay) : "—"));
+    tr.appendChild(el("td", "mono", r.a.subscribersGained != null ? "+" + fmt(r.a.subscribersGained) : "—"));
+    tr.appendChild(el("td", "mono", r.subs.toFixed(1)));
+    tb.appendChild(tr);
+  });
+  if (!rows.length) { const tr = el("tr"); const td = el("td", "note", channel ? "No " + TYPE_NAME[boardType].toLowerCase() + "s with stats yet." : "Connect to see this."); td.colSpan = 9; tr.appendChild(td); tb.appendChild(tr); }
+}
+document.querySelectorAll("[data-bt]").forEach(b => b.addEventListener("click", () => { boardType = b.dataset.bt; document.querySelectorAll("[data-bt]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderBoard(); }));
+document.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => { boardBy = b.dataset.b; document.querySelectorAll("[data-b]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderBoard(); }));
+let appVersion = null;
+async function versionCheck() {
+  try {
+    const st = (await local("/api/status")).json || {};
+    if (st.update) $("updMsg").textContent = st.update;
+    if (appVersion == null) appVersion = st.version;
+    else if (st.version !== appVersion) {
+      const busyUser = $("drawer").classList.contains("open") || ["INPUT", "TEXTAREA"].includes(document.activeElement && document.activeElement.tagName);
+      if (!busyUser) location.reload(); else setTimeout(versionCheck, 15e3);
+    }
+  } catch (e) {}
+}
+setInterval(versionCheck, 60e3);
+
+// ---------------- app icon ----------------
+function drawIcon() {
+  const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, "#ff3b3b"); g.addColorStop(1, "#ff8a3b");
+  x.fillStyle = g; x.beginPath(); x.roundRect(8, 8, 240, 240, 56); x.fill();
+  x.fillStyle = "#fff"; x.font = "bold 150px 'Space Grotesk', system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("o", 128, 112);
+  x.lineWidth = 14; x.lineCap = "round";
+  [["#3ddc84", [[40, 190], [100, 196]]], ["#ffcc4d", [[100, 196], [150, 206]]], ["#0f0f12", [[150, 206], [216, 214]]]].forEach(([col, p]) => { x.strokeStyle = col; x.beginPath(); x.moveTo(...p[0]); x.lineTo(...p[1]); x.stroke(); });
+  return c.toDataURL("image/png");
+}
+
+// ---------------- start ----------------
+(async () => {
+  renderWall(); renderPlan(); renderBoard(); chart();
+  try { const li = el("img"); li.src = drawIcon(); li.alt = ""; $("logo").textContent = ""; $("logo").appendChild(li); } catch (e) {}
+  if (!loadCache() && samples.length) { const s = samples[samples.length - 1]; $("kSubs").textContent = fmt(s.subs); $("kViews").textContent = fmt(s.views); goals(s); }
+  alertLabel(); show(page);
+  let st;
+  try { st = (await local("/api/status")).json; } catch (e) { status("Helper not running", "err"); showSetup("Open oreok Studio from the desktop icon so its helper starts."); return; }
+  lastStatus = st || {}; appVersion = lastStatus.version; if (lastStatus.update) $("updMsg").textContent = lastStatus.update;
+  const err = new URLSearchParams(location.search).get("err");
+  if (err) history.replaceState(null, "", "/");
+  if (st && st.signedIn && !err) { go(); return; }
+  status("Not connected yet");
+  showSetup(err ? friendly(err) : st && st.configured ? "Press Sign in with Google." : "Paste your client secret, then press Sign in with Google.", st);
+})();
+</script>
+</body></html>
