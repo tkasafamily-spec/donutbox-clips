@@ -525,7 +525,7 @@ function hourGain(id) {
   const a = vs[id]; if (!a || a.length < 2) return null;
   const now = a[a.length - 1], old = a.find(p => p[0] >= now[0] - 3600e3);
   if (!old || now[0] - old[0] < 10 * 60e3) return null;
-  return Math.round((now[1] - old[1]) / ((now[0] - old[0]) / 3600e3));
+  return Math.max(0, Math.round((now[1] - old[1]) / ((now[0] - old[0]) / 3600e3)));
 }
 let anErr = "";
 const AN_FULL = "views,engagedViews,estimatedMinutesWatched,averageViewDuration,averageViewPercentage,likes,shares,comments,subscribersGained";
@@ -562,6 +562,7 @@ async function loadAnalytics() {
   try {
     const d = await api(q(AN, { ids: "channel==MINE", startDate: pday(start), endDate: today, dimensions: "day", sort: "day", metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost" }));
     daily = table(d);
+    for (let k = 0; k < 3 && daily.length > 14 && !(daily[daily.length - 1].views > 0); k++) daily.pop();   // drop days YouTube hasn't filled in yet
     const mins = daily.reduce((s, r) => s + (r.estimatedMinutesWatched || 0), 0);
     weekKpi(); $("kWatch").textContent = fmt(Math.round(mins / 60 * 10) / 10) + " h"; $("dWatch").textContent = fmt(Math.round(mins)) + " minutes in the last 28 days";
   } catch (e) {}
@@ -636,19 +637,22 @@ function renderKpis(cached) {
   const bumpEl = (id, txt) => { const e = $(id); if (e.textContent !== txt) { const was = e.textContent; e.textContent = txt; if (was !== "—") { e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); } } };
   bumpEl("kSubs", fmt(s.subs)); bumpEl("kViews", fmt(s.views));
   const t0 = new Date(); t0.setHours(0, 0, 0, 0); const first = samples.find(x => x.t >= t0.getTime()) || s;
-  const ds = s.subs - first.subs, dv = s.views - first.views;
+  const ds = s.subs - first.subs, dv = Math.max(0, s.views - first.views);
   $("dSubs").textContent = (ds >= 0 ? "+" : "") + fmt(ds) + " since " + (first.t > t0.getTime() + 60e3 ? new Date(first.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "midnight"); $("dSubs").className = "delta" + (ds > 0 ? " up" : "");
   $("dViews").textContent = (dv >= 0 ? "+" : "") + fmt(dv) + (first.t > t0.getTime() + 60e3 ? " since " + new Date(first.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : " today"); $("dViews").className = "delta" + (dv > 0 ? " up" : "");
   const ha = samples.find(x => x.t >= at0 - 3600e3);
-  if (ha && at0 - ha.t > 10 * 60e3) { $("kVph").textContent = fmt(Math.round((s.views - ha.views) / ((at0 - ha.t) / 3600e3))); $("dVph").textContent = "Measured over the last " + Math.round((at0 - ha.t) / 60e3) + " min"; }
-  if (!cached && lastSubs != null && s.subs > lastSubs) notify("+" + (s.subs - lastSubs) + " subscriber" + (s.subs - lastSubs > 1 ? "s" : "") + "! You're now at " + fmt(s.subs));
-  if (!cached) lastSubs = s.subs;
+  if (ha && at0 - ha.t > 10 * 60e3) { $("kVph").textContent = fmt(Math.max(0, Math.round((s.views - ha.views) / ((at0 - ha.t) / 3600e3)))); $("dVph").textContent = "Measured over the last " + Math.round((at0 - ha.t) / 60e3) + " min"; }
+  if (!cached && s.subs > 0) {
+    const best = store.get("oreokStudio.maxSubs", 0);
+    if (s.subs > best) { if (best) notify("+" + (s.subs - best) + " subscriber" + (s.subs - best > 1 ? "s" : "") + "! You're now at " + fmt(s.subs) + (s.subs >= 500 && best < 500 ? " 🎉 500 reached!" : s.subs >= 1000 && best < 1000 ? " 🎉 1K reached!" : "")); store.set("oreokStudio.maxSubs", s.subs); }
+  }
   goals(s); chart();
 }
 function weekKpi() {
   if (daily.length < 8) return;
   const last = daily.slice(-7).reduce((a, r) => a + (r.views || 0), 0), prev = daily.slice(-14, -7).reduce((a, r) => a + (r.views || 0), 0);
   $("kWeek").textContent = fmt(last);
+  $("kWeek").title = "7 days up to " + new Date(daily[daily.length - 1].day + "T12:00").toLocaleDateString([], { day: "numeric", month: "short" }) + " (YouTube Analytics is about 2 days behind)";
   if (prev > 0) { const ch = (last - prev) / prev; $("dWeek").textContent = (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch * 100)) + "% vs the week before"; $("dWeek").className = "delta " + (ch >= 0 ? "up" : "down"); }
 }
 const lastSeen = store.get("oreokStudio.lastSeen", null); let sinceDone = false;
@@ -993,7 +997,21 @@ let lastSlow = 0;
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && timer && Date.now() - lastOk > 10e3) { tick().then(loop); if (Date.now() - lastSlow > 20 * 60e3) slow(); } });
 setInterval(() => { if (timer && Date.now() - lastOk > 5 * 60e3 && !busy) { tick().then(loop); } }, 60e3);
 function stop() { clearTimeout(timer); clearInterval(anTimer); timer = anTimer = null; }
+let hasLock = false, mirroring = false;
+function holdLock() {
+  if (!navigator.locks) return Promise.resolve(true);
+  return new Promise(res => navigator.locks.request("oreok-live", { ifAvailable: true }, lock => { if (!lock) { res(false); return; } hasLock = true; res(true); return new Promise(() => {}); }));
+}
+window.addEventListener("storage", e => {
+  if (!mirroring || e.key !== CKEY) return;
+  loadCache(); status("Live · showing the numbers from your other oreok Studio window", "on");
+});
 async function go() {
+  if (!hasLock && !(await holdLock())) {
+    mirroring = true; status("Live · showing the numbers from your other oreok Studio window", "on");
+    navigator.locks.request("oreok-live", () => { location.reload(); return new Promise(() => {}); });   // take over when the other window closes
+    return;
+  }
   stop(); $("refresh").hidden = false; $("signOut").hidden = false; $("setup").hidden = true; if (page === "settings") show("home");
   if (!lastOk) status(channel ? "Showing your last numbers · connecting…" : "Connecting to YouTube…");
   await tick(); loop(); slow();
