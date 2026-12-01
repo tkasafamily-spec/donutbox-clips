@@ -245,6 +245,13 @@ body{background:#000;font-weight:500}
 .big.wide{aspect-ratio:16/9}
 .dgrid:has(.big.wide){grid-template-columns:minmax(300px,520px) 1fr}
 table.board td{padding:6px 8px}
+.wwtip{font-size:16px;font-weight:800;line-height:1.4}
+.wwtip b{background:var(--vc);-webkit-background-clip:text;background-clip:text;color:transparent}
+.wwrow{display:grid;grid-template-columns:150px 1fr 110px;gap:10px;align-items:center;font-size:14.5px;font-weight:700}
+.wwrow .b{height:14px;background:#1a1a20;border-radius:999px;overflow:hidden}
+.wwrow .b i{display:block;height:100%;background:rgba(255,255,255,.25);border-radius:999px}
+.wwrow.best .b i{background:var(--vc)}
+.wwrow small{display:block;font-size:12px;color:var(--mute);font-weight:600}
 .tchip{display:inline-block;font:800 11px var(--body);padding:3px 8px;border-radius:999px;color:#fff}
 .t-short{background:#ff2e88} .t-video{background:#8b5cff} .t-live{background:#ff8a3d}
 table.board tr:hover td{background:rgba(255,46,136,.07)}
@@ -361,6 +368,17 @@ table.board tr:hover td{background:rgba(255,46,136,.07)}
       <div class="note">Click any row for the full breakdown. What your best ones have in common is what to make more of.</div>
     </section>
       <section class="card">
+      <h2>What works for you <span class="note">(your Shorts older than 2 days)</span></h2>
+      <div class="tabs" role="group" aria-label="Compare by" id="wwTabs">
+        <button class="tab" data-ww="topic" aria-pressed="true">Topic</button>
+        <button class="tab" data-ww="time" aria-pressed="false">Time posted</button>
+        <button class="tab" data-ww="len" aria-pressed="false">Length</button>
+        <button class="tab" data-ww="day" aria-pressed="false">Day of week</button>
+      </div>
+      <div class="wwtip" id="wwTip"></div>
+      <div id="ww" class="ideas"></div>
+    </section>
+    <section class="card">
       <h2>Where views come from <span class="note">(28 days)</span></h2>
       <div id="sources" class="ideas"><div class="note">Loads after you connect.</div></div>
     </section>
@@ -456,7 +474,7 @@ let tok = { access: "", exp: 0 }, dailyAll = [];
 let channel = null, videos = [], an = {}, ret = store.get(RKEY, {}), daily = [], samples = store.get(KEY, []), vs = store.get(VKEY, {});
 let page = store.get("oreokStudio.page", "home"), sortBy = "new", metric = "dviews", boardBy = "new", openId = null, lastSubs = null;
 const thumbs = {};
-function thumbImg(v, cls) { const i = el("img", cls); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.src = v.thumb || ""; i.onerror = () => { if (v.thumbLo && i.src !== v.thumbLo) i.src = v.thumbLo; }; return i; }
+function thumbImg(v, cls) { const i = el("img", cls); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; if (v.thumb) i.src = v.thumb; i.onerror = () => { if (v.thumbLo && i.src !== v.thumbLo) i.src = v.thumbLo; else i.style.visibility = "hidden"; }; return i; }
 
 // ---------------- local helper (server.ps1) + Google ----------------
 async function tfetch(url, init, ms) {
@@ -705,7 +723,7 @@ function sinceStrip() {
     sinceDone = true;
     const row = $("sinceRow"); row.textContent = "";
     const item = (big, txt) => { const i = el("span", "it"); i.appendChild(el("strong", "", big)); i.appendChild(document.createTextNode(txt)); row.appendChild(i); };
-    const dv = channel.views - lastSeen.views, ds = channel.subs - lastSeen.subs;
+    const vsumNow = videos.reduce((a, x) => a + (x.views || 0), 0), dv = lastSeen.vsum ? Math.max(0, vsumNow - lastSeen.vsum) : Math.max(0, channel.views - lastSeen.views), ds = channel.subs - lastSeen.subs;
     item((dv >= 0 ? "+" : "") + fmt(dv), "views"); item((ds >= 0 ? "+" : "") + fmt(ds), ds === 1 || ds === -1 ? "subscriber" : "subscribers");
     let top = null, topG = 0; videos.forEach(v => { const g = v.views - ((lastSeen.v || {})[v.id] ?? v.views); if (g > topG) { topG = g; top = v; } });
     if (top) item("+" + fmt(topG), "on “" + top.title + "”");
@@ -714,7 +732,7 @@ function sinceStrip() {
     $("since").hidden = false;
   } else sinceDone = true;
   const v = {}; videos.forEach(x => v[x.id] = x.views);
-  store.set("oreokStudio.lastSeen", { t: Date.now(), subs: channel.subs, views: channel.views, v });
+  store.set("oreokStudio.lastSeen", { t: Date.now(), subs: channel.subs, views: channel.views, vsum: videos.reduce((a, x) => a + (x.views || 0), 0), v });
 }
 $("sinceX").addEventListener("click", () => $("since").hidden = true);
 function rate(key) {
@@ -1053,10 +1071,11 @@ function addMarks(svg, r, v, res) {
 function drawTimeline(r, v, res) {
   const svg = $("dTimeline"); while (svg.firstChild) svg.removeChild(svg.firstChild);
   svg.onpointermove = svg.onpointerleave = svg.onclick = null;
-  const L = 56, Rr = 985, T = 34, B = 170, W = Rr - L;
+  const VW = Math.round(svg.getBoundingClientRect().width) || 1000; svg.setAttribute("viewBox", "0 0 " + VW + " 240");
+  const L = 56, Rr = VW - 15, T = 34, B = 170, W = Rr - L;
   if (!r || !res) {
     const marks = quickMarks(v, an[v.id]);
-    if (!marks.length) { const t = sv("text", { x: 500, y: 110, "text-anchor": "middle" }); t.textContent = "⏳ Swipe lines appear here 1–2 days after posting, once YouTube has worked them out."; svg.appendChild(t); return; }
+    if (!marks.length) { const t = sv("text", { x: VW / 2, y: 110, "text-anchor": "middle" }); t.textContent = "⏳ Swipe lines appear here 1–2 days after posting, once YouTube has worked them out."; svg.appendChild(t); return; }
     const X = f => L + f * W, avg = marks.find(m => m.kind === "avg"), sw = marks.find(m => m.kind === "swipe");
     svg.appendChild(sv("rect", { x: L, y: 120, width: W, height: 26, rx: 13, fill: "rgba(255,255,255,.08)" }));
     if (avg) svg.appendChild(sv("rect", { x: L, y: 120, width: Math.max(4, avg.f * W), height: 26, rx: 13, fill: "rgba(46,230,197,.35)" }));
@@ -1075,7 +1094,7 @@ function drawTimeline(r, v, res) {
     const note = sv("text", { x: L, y: 190 }); note.textContent = "YouTube doesn't give a second-by-second graph for Shorts through its API, so this shows the 2 real numbers it does give."; svg.appendChild(note);
     for (let k = 0; k <= 6; k++) { const f = k / 6, t = sv("text", { x: X(f), y: 232, "text-anchor": k === 0 ? "start" : k === 6 ? "end" : "middle" }); t.textContent = secs(f * v.dur); svg.appendChild(t); }
     const h = sv("line", { class: "playhead", y1: 30, y2: 156, stroke: "#ffb03a", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = L; h.dataset.w = W; h.style.display = "none"; svg.appendChild(h);
-    const fx = e => { const b2 = svg.getBoundingClientRect(); return Math.min(1, Math.max(0, ((e.clientX - b2.left) / b2.width * 1000 - L) / W)); };
+    const fx = e => { const b2 = svg.getBoundingClientRect(); return Math.min(1, Math.max(0, ((e.clientX - b2.left) / b2.width * VW - L) / W)); };
     svg.onclick = e => playDetail(fx(e) * v.dur);
     return;
   }
@@ -1099,8 +1118,8 @@ function drawTimeline(r, v, res) {
   for (let k = 0; k <= 6; k++) { const f = k / 6, t = sv("text", { x: X(f), y: 232, "text-anchor": k === 0 ? "start" : k === 6 ? "end" : "middle" }); t.textContent = secs(f * v.dur); svg.appendChild(t); }
   const h = sv("line", { class: "playhead", y1: T - 8, y2: B + 30, stroke: "var(--warn)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = L; h.dataset.w = W; h.style.display = "none"; svg.appendChild(h);
   const tip = $("dTlTip");
-  const fx = e => { const b2 = svg.getBoundingClientRect(); return Math.min(1, Math.max(0, ((e.clientX - b2.left) / b2.width * 1000 - L) / W)); };
-  svg.onpointermove = e => { const q2 = at(r, fx(e)); tip.style.display = "block"; tip.style.left = Math.min(90, Math.max(10, X(q2[0]) / 10)) + "%"; tip.textContent = secs(q2[0] * v.dur) + " · " + Math.round(q2[1] * 100) + "% still watching"; };
+  const fx = e => { const b2 = svg.getBoundingClientRect(); return Math.min(1, Math.max(0, ((e.clientX - b2.left) / b2.width * VW - L) / W)); };
+  svg.onpointermove = e => { const q2 = at(r, fx(e)); tip.style.display = "block"; tip.style.left = Math.min(90, Math.max(10, X(q2[0]) / VW * 100)) + "%"; tip.textContent = secs(q2[0] * v.dur) + " · " + Math.round(q2[1] * 100) + "% still watching"; };
   svg.onpointerleave = () => tip.style.display = "none";
   svg.onclick = e => playDetail(fx(e) * v.dur);
 }
@@ -1129,7 +1148,7 @@ function loadCache() {
   const c = store.get(CKEY, null); if (!c || !c.channel) return false;
   channel = c.channel; videos = c.videos || []; an = cleanAn(c.an || {}); daily = c.daily || []; dailyAll = c.dailyAll || daily; sources = c.sources || []; ids = c.ids || [];
   videos.forEach(v => prevViews[v.id] = v.views);
-  renderKpis(true); renderWall(); renderPlan(); renderBoard(); renderAnKpis(); chart(); if (sources.length) renderSources(sources);
+  renderKpis(true); renderWall(); renderPlan(); renderBoard(); renderWW(); renderAnKpis(); chart(); if (sources.length) renderSources(sources);
   if (daily.length) { const mins = daily.reduce((a, r) => a + (r.estimatedMinutesWatched || 0), 0); $("kWatch").textContent = fmt(Math.round(mins / 6) / 10) + " h"; $("dWatch").textContent = fmt(Math.round(mins)) + " minutes in the last 28 days"; weekKpi(); }
   return true;
 }
@@ -1139,7 +1158,7 @@ async function tick() {
   try {
     if (!channel || !channel.uploads) { await loadChannel(); await loadVideos(); }
     else await Promise.all([loadChannel(), loadVideos()]);
-    renderKpis(); renderWall(); renderPlan(); renderBoard(); saveCache(); sinceStrip();
+    renderKpis(); renderWall(); renderPlan(); renderBoard(); renderWW(); saveCache(); sinceStrip();
     lastOk = Date.now(); $("dot").className = "dot on";
     const need = videos.filter(v => !thumbs[v.id]);
     if (need.length) { await pool(need, 4, v => loadThumb(v).catch(() => {})); renderWall(); if (openId) $("dImg").src = thumbs[openId] || ""; }
@@ -1150,7 +1169,7 @@ async function slow() {
   if (slowBusy) return; slowBusy = true;
   lastSlow = Date.now();
   try {
-    await loadAnalytics(); chart(); renderWall(); renderBoard(); renderAnKpis(); saveCache();
+    await loadAnalytics(); chart(); renderWall(); renderBoard(); renderWW(); renderAnKpis(); saveCache();
     const pub = videos.filter(v => v.privacy === "public").sort((a, b) => b.views - a.views);
     let authErr = null;
     await pool(pub, 3, async v => { if (authErr) return; try { await loadRetention(v.id); renderWall(); } catch (e) { if (e.auth) authErr = e; } });
@@ -1290,6 +1309,37 @@ $("diagBtn").addEventListener("click", async () => {
   catch (e) { row(false, "Retention failed", e.message); }
   row(true, "Check finished", "If numbers still look old, press Refresh.");
 });
+
+// ---------------- what works for you ----------------
+let wwBy = "topic";
+function renderWW() {
+  const box = $("ww"); if (!box) return; box.textContent = "";
+  const now = Date.now(), list = videos.filter(v => typeOf(v) === "short" && v.privacy === "public" && now - new Date(v.published).getTime() > 2 * 864e5);
+  if (list.length < 3) { $("wwTip").textContent = ""; box.appendChild(el("div", "note", "Needs at least 3 Shorts older than 2 days.")); return; }
+  const group = {
+    topic: v => kind(v.title),
+    time: v => { const h = new Date(v.published).getHours(); return h >= 5 && h < 11 ? "Morning (5–11am)" : h >= 11 && h < 16 ? "Midday (11am–4pm)" : h >= 16 && h < 21 ? "Evening (4–9pm)" : "Night (9pm–5am)"; },
+    len: v => v.dur < 30 ? "Under 30s" : v.dur < 45 ? "30–44s" : v.dur < 60 ? "45–59s" : "60s+",
+    day: v => new Date(v.published).toLocaleDateString([], { weekday: "long" })
+  }[wwBy];
+  const g = {}; list.forEach(v => { const k = group(v); (g[k] = g[k] || []).push(v); });
+  const avgAll = list.reduce((a, v) => a + v.views, 0) / list.length;
+  const rows = Object.entries(g).map(([k, vs2]) => { const views = vs2.reduce((a, v) => a + v.views, 0) / vs2.length, w = vs2.filter(v => an[v.id] && an[v.id].averageViewPercentage != null); return { k, n: vs2.length, views, watched: w.length ? w.reduce((a, v) => a + an[v.id].averageViewPercentage, 0) / w.length : null }; }).sort((a, b) => b.views - a.views);
+  const max = rows[0].views || 1, multi = rows.filter(r => r.n >= 2), best = multi.length && multi[0].views >= avgAll ? multi[0] : rows[0];
+  const tip = $("wwTip"); tip.textContent = "";
+  const what = wwBy === "topic" ? best.k + " Shorts" : wwBy === "len" ? "Shorts that are " + best.k.replace("Under", "under") : wwBy === "day" ? "Shorts posted on " + best.k + "s" : "Shorts posted in the " + best.k.split(" (")[0].toLowerCase() + " (" + (best.k.split("(")[1] || "").replace(")", "") + ")";
+  const ratio = best.views / avgAll;
+  tip.append(el("b", "", what), document.createTextNode(ratio >= 1.05 ? " get " + ratio.toFixed(1) + "× your average views (" + fmt(Math.round(best.views)) + " vs " + fmt(Math.round(avgAll)) + ")" + (best.n < 2 ? ", but that's from just 1 Short." : ". Make more of these!") : " do about the same as your average. No clear winner yet."));
+  rows.forEach(r => {
+    const d = el("div", "wwrow" + (r === best ? " best" : ""));
+    const name = el("span", "", r.k); name.appendChild(el("small", "", r.n + " Short" + (r.n > 1 ? "s" : "")));
+    const b = el("div", "b"), i = el("i"); i.style.width = Math.max(3, r.views / max * 100) + "%"; b.appendChild(i);
+    const val = el("span", "mono", fmt(Math.round(r.views)) + " avg"); val.appendChild(el("small", "", r.watched != null ? Math.round(r.watched) + "% watched" : ""));
+    d.append(name, b, val); box.appendChild(d);
+  });
+  if (rows.length && rows.every(r => r.n < 2)) box.appendChild(el("div", "note", "Only 1 Short in each group so far, so take this with a grain of salt."));
+}
+document.querySelectorAll("[data-ww]").forEach(b => b.addEventListener("click", () => { wwBy = b.dataset.ww; document.querySelectorAll("[data-ww]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWW(); }));
 
 // ---------------- best Shorts board ----------------
 let boardSig = "", boardViews = new Map();
