@@ -228,7 +228,7 @@ body{background:#000;font-weight:500}
 .chartwrap{position:relative}
 .chart{height:240px}
 .chartsum{font-size:15px;font-weight:700;color:var(--mute)} .chartsum b{color:#fff;font-size:22px;font-weight:900;margin-right:6px}
-.chartwrap .tip{top:6px;display:none;flex-direction:column;gap:2px;background:#1f1f24;border:1px solid #33333d;border-radius:10px;padding:8px 12px;font:600 12.5px var(--body);color:var(--mute);box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:left;white-space:nowrap}
+.chartwrap .tip{top:6px;display:none;pointer-events:none;flex-direction:column;gap:2px;background:#1f1f24;border:1px solid #33333d;border-radius:10px;padding:8px 12px;font:600 12.5px var(--body);color:var(--mute);box-shadow:0 8px 24px rgba(0,0,0,.5);text-align:left;white-space:nowrap}
 .chartwrap .tip .tt-v{font-size:20px;font-weight:900;color:#fff;display:block} .chartwrap .tip .tt-d{display:block;color:#fff;font-weight:700} .chartwrap .tip .tt-u,.chartwrap .tip .tt-p{display:block}
 .chart text{font:600 12px var(--body);fill:#aaa}
 .chartsum .cmp{margin-left:10px;font-size:13.5px;font-weight:800;padding:3px 9px;border-radius:999px} .chartsum .cmp.up{color:#2ee6c5;background:rgba(46,230,197,.12)} .chartsum .cmp.down{color:#ff6b9e;background:rgba(255,46,136,.12)}
@@ -284,6 +284,38 @@ table.board tr:hover td{background:rgba(255,46,136,.07)}
 .delta.down{color:#ff6b6b}
 .moment b{color:#fff}
 .fresh{background:#141414;border:1px solid #333}
+/* ---- YouTube Studio dark look ---- */
+:root{--bg:#0f0f0f;--panel:#212121;--panel2:#2a2a2a;--line:#333;--mute:#aaaaaa;--studio:#3ea6ff}
+body{background:#0f0f0f}
+.card,.kpi{background:#212121;border:0;border-radius:16px}
+.short,.stat,.moment,.idea{background:#2a2a2a;border:0;border-radius:12px}
+.kpi.sel{background:#212121;border:0;box-shadow:inset 0 0 0 2px #fff}
+.kpi.sel:hover{box-shadow:inset 0 0 0 2px #fff}
+.kpi[data-k]:hover,.kpi[data-ak]:hover{background:#262626}
+.btn{background:#3a3a3a;border:0;border-radius:999px;color:#fff}
+.btn:hover{background:#4a4a4a}
+.btn.primary{background:#fff;color:#0f0f0f}
+.tab{border:0;background:#2e2e2e;color:#f1f1f1;border-radius:8px}
+.tab:hover{background:#3a3a3a}
+.tab[aria-pressed="true"]{background:#f1f1f1;color:#0f0f0f}
+.top{background:rgba(15,15,15,.96);border-bottom:1px solid #222}
+.nav{background:rgba(15,15,15,.97);border-top:1px solid #222}
+.nav button[aria-current="page"]{background:transparent;border-color:transparent;box-shadow:none;color:#fff}
+.nav button[aria-current="page"] span{filter:none}
+.nav button{color:#aaa}
+.lrow{border-bottom:1px solid #2c2c2c}
+.lrow:hover{background:#2a2a2a}
+input,select{background:#121212;border:1px solid #3a3a3a}
+.fresh{background:#2a2a2a;border:0}
+.since{background:#212121;border:0}
+.bar{background:#333}
+.chartwrap .tip{background:#3a3a3a;border:0}
+/* tips */
+.tips{display:grid;gap:8px}
+.tipr{display:flex;gap:12px;align-items:flex-start;background:#2a2a2a;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.4}
+.tipr .ti{font-size:20px;line-height:1}
+.tipr.good{box-shadow:inset 3px 0 0 #3ddc84}
+.tipr.fix{box-shadow:inset 3px 0 0 #ff6b6b}
 /* sparklines + Studio-style lists */
 .spark{width:100%;height:30px;margin-top:2px}
 .grid2.even{grid-template-columns:1fr 1fr}
@@ -537,6 +569,10 @@ table.board tr:hover td{background:rgba(255,46,136,.07)}
           </div>
         </div>
         <div class="tlwrap"><svg id="dTimeline" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="Swipe-off timeline"></svg><div class="tip" id="dTlTip"></div></div>
+      </section>
+      <section class="card">
+        <h2>How to make it better</h2>
+        <div class="tips" id="vTips"></div>
       </section>
       <section class="card">
         <h2>How people find it <span class="note">(all time)</span></h2>
@@ -915,7 +951,7 @@ function niceMax(v) { if (v <= 0) return 4; const e = Math.pow(10, Math.floor(Ma
 // and a hover line with a dot and a little card. The realtime chart uses hourly bars like Studio's realtime card.
 function drawChart(svgId, sumId, tipId, k, rng, note) {
   const c = CHART[k], svg = $(svgId); while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const W = Math.round(svg.getBoundingClientRect().width) || 600, H = 240, L = 10, Rr = W - 56, T = 14, B = 206;
+  const W = Math.round(svg.getBoundingClientRect().width) || 600, H = 240, L = 52, Rr = W - 12, T = 14, B = 206;
   svg.setAttribute("viewBox", "0 0 " + W + " " + H);
   const data = chartData(k, rng), { pts, bars, live, unit } = data, prev = data.prev, sumEl = $(sumId), tip = $(tipId);
   tip.style.display = "none";
@@ -928,36 +964,41 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
   const step = (Rr - L) / (bars ? n : Math.max(1, n - 1));
   const X = i => bars ? L + step * (i + .5) : L + step * i, Y = v => B - (v - lo) / (top - lo) * (B - T);
   const fmtV = v => c.dec && Math.abs(v) < 100 ? (Math.round(v * 10) / 10).toLocaleString("en-US") : fmt(Math.round(v));
-  ticks.forEach((v, i) => { const y = Y(v); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255," + (i === 0 ? ".25" : ".09") + ")", "stroke-dasharray": i === 0 ? "" : "3 4" })); svg.appendChild(Object.assign(sv("text", { x: Rr + 8, y: y + 4 }), { textContent: fmtV(v) })); });
+  const short = v => Math.abs(v) >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : Math.abs(v) >= 1e3 ? (v / 1e3).toFixed(1).replace(/\.0$/, "") + "k" : fmtV(v);
+  ticks.forEach((v, i) => { if (i === 2 || i === 4 || i === 0 || i === 1 || i === 3) { const y = Y(v); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255," + (i === 0 ? ".22" : ".08") + ")" })); svg.appendChild(Object.assign(sv("text", { x: L - 10, y: y + 4, "text-anchor": "end" }), { textContent: short(v) })); } });
   const dfs = sv("defs", {}), lg = sv("linearGradient", { id: svgId + "f", x1: 0, y1: 0, x2: 0, y2: 1 });
-  lg.append(sv("stop", { offset: "0", "stop-color": "#ffffff", "stop-opacity": ".22" }), sv("stop", { offset: "1", "stop-color": "#ffffff", "stop-opacity": "0" })); dfs.appendChild(lg); svg.appendChild(dfs);
+  lg.append(sv("stop", { offset: "0", "stop-color": "#3ea6ff", "stop-opacity": ".10" }), sv("stop", { offset: "1", "stop-color": "#3ea6ff", "stop-opacity": "0" })); dfs.appendChild(lg); svg.appendChild(dfs);
   if (bars) {
     const bw = Math.max(2, step * .7);
-    pts.forEach((p, i) => svg.appendChild(sv("rect", { x: X(i) - bw / 2, y: Y(Math.max(0, p.v)), width: bw, height: Math.max(1, Y(0) - Y(Math.max(0, p.v))), rx: 2, fill: p.part ? "rgba(255,255,255,.45)" : "#ffffff" })));
+    pts.forEach((p, i) => svg.appendChild(sv("rect", { x: X(i) - bw / 2, y: Y(Math.max(0, p.v)), width: bw, height: Math.max(1, Y(0) - Y(Math.max(0, p.v))), rx: 2, fill: p.part ? "rgba(62,166,255,.45)" : "#3ea6ff" })));
   } else {
     if (prev) { const dp = prev.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" "); svg.appendChild(sv("path", { d: dp, fill: "none", stroke: "rgba(255,255,255,.35)", "stroke-width": 1.5, "stroke-dasharray": "4 4" })); }
     const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
     svg.appendChild(sv("path", { d: d + ` L${X(n - 1)} ${Y(0)} L${X(0)} ${Y(0)} Z`, fill: "url(#" + svgId + "f)" }));
-    svg.appendChild(sv("path", { d, fill: "none", stroke: "#ffffff", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    svg.appendChild(sv("path", { d, fill: "none", stroke: "#3ea6ff", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
   }
   // x-axis dates
   const lab = t => data.hourly ? new Date(t).toLocaleTimeString([], { hour: "numeric" }) : live ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : new Date(t).toLocaleDateString([], { day: "numeric", month: "short" });
-  const nl = Math.min(n, Math.max(2, Math.floor((Rr - L) / 110)));
+  const nl = Math.min(n, 2);
   for (let q2 = 0; q2 < nl; q2++) { const i = Math.round(q2 * (n - 1) / Math.max(1, nl - 1)); svg.appendChild(Object.assign(sv("text", { x: X(i), y: 230, "text-anchor": q2 === 0 ? "start" : q2 === nl - 1 ? "end" : "middle" }), { textContent: lab(pts[i].t) })); }
-  // hover line + dot + card
-  const vline = sv("line", { y1: T, y2: B, stroke: "rgba(255,255,255,.55)" }), dot = sv("circle", { r: 5, fill: "#ffffff", stroke: "#000", "stroke-width": 2 });
+  // hover: a dot on the line (or the bar lights up) and a small card right next to it
+  const vline = sv("line", { y1: T, y2: B, stroke: "rgba(255,255,255,.18)" }), dot = sv("circle", { r: 5.5, fill: "#3ea6ff", stroke: "#0f0f0f", "stroke-width": 2.5 });
   vline.style.display = dot.style.display = "none"; svg.append(vline, dot);
+  const barEls = bars ? [...svg.querySelectorAll("rect")] : [];
   svg.onpointermove = e => {
     const bx = svg.getBoundingClientRect(), fx = (e.clientX - bx.left) / bx.width * W;
     const i = Math.max(0, Math.min(n - 1, Math.round(bars ? (fx - L) / step - .5 : (fx - L) / step))), p = pts[i], x = X(i);
-    vline.setAttribute("x1", x); vline.setAttribute("x2", x); dot.setAttribute("cx", x); dot.setAttribute("cy", Y(p.v)); vline.style.display = ""; dot.style.display = bars ? "none" : "";
+    vline.setAttribute("x1", x); vline.setAttribute("x2", x); dot.setAttribute("cx", x); dot.setAttribute("cy", Y(p.v)); vline.style.display = bars ? "none" : ""; dot.style.display = bars ? "none" : "";
+    barEls.forEach((r2, k2) => r2.setAttribute("opacity", k2 === i ? "1" : ".45"));
     tip.textContent = "";
     const when = data.hourly ? new Date(p.t).toLocaleString([], { weekday: "short", hour: "numeric" }) + " – " + new Date(p.t + 3600e3).toLocaleTimeString([], { hour: "numeric" }) + (p.part ? " (so far)" : "") : live ? new Date(p.t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : new Date(p.t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" });
     tip.append(el("span", "tt-d", when), el("b", "tt-v", fmtV(p.v)), el("span", "tt-u", unit));
     if (prev && prev[i]) tip.append(el("span", "tt-p", "Previous period: " + fmtV(prev[i].v)));
-    tip.style.display = "block"; const pctX = x / W * 100; tip.style.left = Math.min(85, Math.max(15, pctX)) + "%";
+    tip.style.display = "block";
+    const wrapW = bx.width, px = x / W * wrapW, py = Y(p.v) / H * bx.height, tw = tip.offsetWidth || 150, th = tip.offsetHeight || 60;
+    tip.style.transform = "none"; tip.style.left = Math.min(wrapW - tw - 4, Math.max(4, px + (px > wrapW * .6 ? -tw - 14 : 14))) + "px"; tip.style.top = Math.max(0, Math.min(bx.height - th, py - th / 2)) + "px";
   };
-  svg.onpointerleave = () => { tip.style.display = "none"; vline.style.display = dot.style.display = "none"; };
+  svg.onpointerleave = () => { tip.style.display = "none"; vline.style.display = dot.style.display = "none"; barEls.forEach(r2 => r2.setAttribute("opacity", "1")); };
   // summary like Studio: big number + comparison with the period before
   sumEl.textContent = "";
   const total = ys.reduce((a, b) => a + b, 0), shown = c.avg ? total / n : total;
@@ -966,7 +1007,7 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
     sumEl.append(el("b", "", fmtV(shown)), document.createTextNode(" " + (c.avg ? unit + " on average" : unit) + " · last " + n + " days"));
     if (prev) { const pt = prev.reduce((a, p) => a + p.v, 0), ps = c.avg ? pt / n : pt; if (ps > 0) { const ch = (shown - ps) / Math.abs(ps); const sp = el("span", ch >= 0 ? "cmp up" : "cmp down", (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch * 100)) + "% vs the " + n + " days before"); sumEl.append(sp); } }
   }
-  if (note) $(note).textContent = live ? (data.hourly ? "Views per hour for the last 48 hours, from your uploads' live view counts while the app is open. The faded bar is the hour so far." : "Live, straight from YouTube while the app is open.") : "From YouTube Analytics, which runs about 2 days behind (Studio is the same)." + (prev ? " Dashed line = the period before." : "");
+  if (note) $(note).textContent = live ? (data.hourly ? "Each bar = views in that hour. Point at a bar to see it. The faded bar is this hour so far." : "Live, straight from YouTube while the app is open.") : "Point at the line to see each day." + (prev ? " Grey dashed line = the " + n + " days before, to compare." : "") + " YouTube Analytics runs about 2 days behind.";
 }
 function chart(force) {
   if (page !== "home") return;
@@ -1143,7 +1184,45 @@ function openDetail(id) {
 // ---------------- video dashboard (its own page, like Studio) ----------------
 const vdCache = {}, vsrcCache = {}; let lastVViews = null;
 let vMetric = "views", vRange = "all";
+// Short, plain tips from this upload's numbers compared with your other uploads of the same type.
+function tipsFor(v) {
+  const a = an[v.id], vt = typeOf(v), same = videos.filter(o => o.id !== v.id && typeOf(o) === vt && an[o.id]);
+  const avg = f => { const xs = same.map(o => f(an[o.id], o)).filter(x => x != null && isFinite(x)); return xs.length ? xs.reduce((p, q2) => p + q2, 0) / xs.length : null; };
+  const out = [], add = (icon, text, kind) => out.push({ icon, text, kind });
+  const likeR = v.views ? v.likes / v.views : null, avgLike = (() => { const xs = videos.filter(o => o.id !== v.id && typeOf(o) === vt && o.views > 100).map(o => o.likes / o.views); return xs.length ? xs.reduce((p, q2) => p + q2, 0) / xs.length : null; })();
+  if (!a) {
+    add("⏳", "Full tips show up once YouTube has the watch data (1–2 days after posting).", "");
+    if (likeR != null && avgLike && likeR >= avgLike * 1.1) add("👍", "Likes are coming in faster than usual (" + pct(likeR, 1) + " vs " + pct(avgLike, 1) + "). Good sign.", "good");
+    else if (likeR != null && avgLike && likeR <= avgLike * .9) add("💬", "Fewer likes than usual so far (" + pct(likeR, 1) + " vs " + pct(avgLike, 1) + "). Pin a comment asking a question.", "fix");
+    return out;
+  }
+  const stayed = a.engagedViews > 0 && a.views ? a.engagedViews / a.views : null, avgStayed = avg(x => x.engagedViews > 0 && x.views ? x.engagedViews / x.views : null);
+  const watched = a.averageViewPercentage, avgWatched = avg(x => x.averageViewPercentage);
+  const subsK = a.views ? (a.subscribersGained || 0) / a.views * 1000 : null, avgSubsK = avg(x => x.views ? (x.subscribersGained || 0) / x.views * 1000 : null);
+  if (vt === "short") {
+    if (stayed != null && (stayed < .6 || (avgStayed && stayed < avgStayed - .05))) add("🎣", Math.round((1 - stayed) * 100) + "% swiped away straight away" + (avgStayed ? " (usually " + Math.round((1 - avgStayed) * 100) + "%)" : "") + ". Show the big number or the twist in the first second.", "fix");
+    if (watched != null && watched >= 100) add("🔁", "People rewatched it (" + Math.round(watched) + "% watched). Make the ending loop into the start again.", "good");
+    else if (watched != null && avgWatched && watched < avgWatched - 5) add("✂️", "The average viewer left at " + secs(a.averageViewDuration) + " of " + secs(v.dur) + ". Cut the slow bit before that, or end sooner.", "fix");
+    const shortOnes = same.filter(o => o.dur <= 35), longOnes = same.filter(o => o.dur > 35);
+    if (v.dur > 40 && shortOnes.length >= 2 && longOnes.length >= 1) { const sA = shortOnes.reduce((p, o) => p + (an[o.id].averageViewPercentage || 0), 0) / shortOnes.length, lA = longOnes.reduce((p, o) => p + (an[o.id].averageViewPercentage || 0), 0) / longOnes.length; if (sA > lA + 5) add("⏱️", "It's " + v.dur + "s. Your Shorts under 35s get watched " + Math.round(sA) + "% vs " + Math.round(lA) + "% for longer ones. Try shorter.", "fix"); }
+    if (watched != null && avgWatched && watched > avgWatched + 8) add("✅", "People watched more of this than your usual Short. Make another " + (kind(v.title) !== "Other" ? kind(v.title).toLowerCase() + " one" : "like it") + ".", "good");
+  } else {
+    const r = ret[v.id], res = r ? analyse(r) : null;
+    if (res && res.moments[0]) add("📉", "Biggest drop at " + secs(res.moments[0].x * v.dur) + ": " + Math.round(res.moments[0].lost * 100) + "% left. Check what happens there.", "fix");
+    if (watched != null && avgWatched && watched < avgWatched - 3) add("✂️", "People watched " + Math.round(watched) + "% (your usual " + Math.round(avgWatched) + "%). A tighter intro would help.", "fix");
+  }
+  if (likeR != null && avgLike && likeR < avgLike * .8) add("💬", "Fewer likes than usual (" + pct(likeR, 1) + " vs " + pct(avgLike, 1) + "). Ask a question people want to answer.", "fix");
+  if (subsK != null && avgSubsK && subsK < avgSubsK * .6 && v.views > 300) add("➕", "Not many subs from it. End with \"part 2 at X likes\" or a quick subscribe ask.", "fix");
+  if (subsK != null && avgSubsK && subsK > avgSubsK * 1.4) add("⭐", "Great at getting subs (" + subsK.toFixed(1) + " per 1K views vs " + avgSubsK.toFixed(1) + "). Do a follow-up.", "good");
+  if (!out.length) add("👌", "Nothing stands out. This one did about as well as your usual " + TYPE_NAME[vt].toLowerCase() + ".", "");
+  return out.slice(0, 3);
+}
+function renderTips(v) {
+  const box = $("vTips"); if (!box) return; box.textContent = "";
+  tipsFor(v).forEach(t => { const d = el("div", "tipr " + t.kind); d.append(el("span", "ti", t.icon), el("span", "", t.text)); box.appendChild(d); });
+}
 function renderVideoTop(v) {
+  renderTips(v);
   const t = $("dThumb"); t.src = v.thumb || ""; t.onerror = () => { if (v.thumbLo && t.src !== v.thumbLo) t.src = v.thumbLo; }; t.className = "vthumb" + (typeOf(v) === "short" ? " tall" : "");
   $("dSub").textContent = TYPE_NAME[typeOf(v)] + " · posted " + new Date(v.publishAt || v.published).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" }) + " · " + secs(v.dur) + (v.privacy !== "public" ? " · " + v.privacy : "");
 }
@@ -1261,13 +1340,13 @@ function addMarks(svg, r, v, res) {
   const h = sv("line", { class: "playhead", y1: 6, y2: 156, stroke: "var(--warn)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = 4; h.dataset.w = 82; h.style.display = "none"; svg.appendChild(h);
 }
 function drawTimeline(r, v, res) {
-  const svg = $("dTimeline"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const svg = $("dTimeline"); svg.closest(".tlwrap").hidden = false; while (svg.firstChild) svg.removeChild(svg.firstChild);
   svg.onpointermove = svg.onpointerleave = svg.onclick = null;
   const VW = Math.round(svg.getBoundingClientRect().width) || 1000; svg.setAttribute("viewBox", "0 0 " + VW + " 240");
   const L = 56, Rr = VW - 15, T = 34, B = 170, W = Rr - L;
   if (!r || !res) {
     const marks = quickMarks(v, an[v.id]);
-    if (!marks.length) { const t = sv("text", { x: VW / 2, y: 110, "text-anchor": "middle" }); t.textContent = "⏳ Swipe lines appear here 1–2 days after posting, once YouTube has worked them out."; svg.appendChild(t); return; }
+    if (!marks.length) { svg.closest(".tlwrap").hidden = true; return; }
     const X = f => L + f * W, avg = marks.find(m => m.kind === "avg"), sw = marks.find(m => m.kind === "swipe");
     svg.appendChild(sv("rect", { x: L, y: 120, width: W, height: 26, rx: 13, fill: "rgba(255,255,255,.08)" }));
     if (avg) svg.appendChild(sv("rect", { x: L, y: 120, width: Math.max(4, avg.f * W), height: 26, rx: 13, fill: "rgba(255,255,255,.22)" }));
