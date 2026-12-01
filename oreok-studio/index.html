@@ -1141,7 +1141,7 @@ function openDetail(id) {
   if (!r) loadRetention(id).then(() => { if (openId === id) openDetail(id); renderWall(); }).catch(() => {});
 }
 // ---------------- video dashboard (its own page, like Studio) ----------------
-const vdCache = {}, vsrcCache = {};
+const vdCache = {}, vsrcCache = {}; let lastVViews = null;
 let vMetric = "views", vRange = "all";
 function renderVideoTop(v) {
   const t = $("dThumb"); t.src = v.thumb || ""; t.onerror = () => { if (v.thumbLo && t.src !== v.thumbLo) t.src = v.thumbLo; }; t.className = "vthumb" + (typeOf(v) === "short" ? " tall" : "");
@@ -1351,6 +1351,7 @@ async function tick() {
     else await Promise.all([loadChannel(), loadVideos()]);
     renderKpis(); renderWall(); renderPlan(); renderBoard(); renderWW(); renderRealtime(); renderRowsIfChanged(); renderTop(); saveCache(); sinceStrip();
     lastOk = Date.now(); $("dot").className = "dot on";
+    if (page === "video" && openId) { const v = videos.find(x => x.id === openId); if (v && v.views !== lastVViews) { lastVViews = v.views; openDetail(openId); } }
     const need = videos.filter(v => !thumbs[v.id]);
     if (need.length) { await pool(need, 4, v => loadThumb(v).catch(() => {})); renderWall(); if (openId) $("dImg").src = thumbs[openId] || ""; }
   } catch (e) { handleErr(e); }
@@ -1459,8 +1460,13 @@ function lrow(v, value, extra) {
   b.appendChild(el("span", "lv", value));
   b.addEventListener("click", () => openDetail(v.id)); return b;
 }
+let topSig = "";
 function renderTop() {
-  const box = $("topList"); if (!box) return; box.textContent = "";
+  const box = $("topList"); if (!box) return;
+  const sig = top28.map(r => r.video + ":" + r.views).join() + "|" + videos.length;
+  if (sig === topSig && box.children.length) return;
+  if (box.matches(":hover") && box.children.length) return;   // don't swap rows while you're pointing at them
+  topSig = sig; box.textContent = "";
   const rows = top28.map(r => ({ r, v: videos.find(x => x.id === r.video) })).filter(x => x.v).slice(0, 6);
   if (!rows.length) { box.appendChild(el("div", "note", channel ? "Loads from YouTube Analytics…" : "Connect to see this.")); return; }
   rows.forEach(({ r, v }) => box.appendChild(lrow(v, fmt(r.views))));
@@ -1476,7 +1482,9 @@ function renderRealtime() {
   const bars = hourBars(); const sum = bars.reduce((a, b) => a + b.v, 0);
   tot.textContent = bars.length ? fmt(sum) : "—"; miniBars($("rtBars"), bars);
   $("rtNote").textContent = bars.length ? (bars.length < 48 ? "Builds up to 48 hours while the app is open (" + bars.length + "h so far)." : "") : "Fills in while the app is open.";
-  const box = $("rtList"); box.textContent = "";
+  const box = $("rtList");
+  if (box.matches(":hover") && box.children.length) return;   // update after the mouse leaves
+  box.textContent = "";
   const now = Date.now();
   const gains = videos.map(v => { const a = vs[v.id] || []; const f = a.find(p => p[0] >= now - 48 * 3600e3); return { v, g: a.length > 1 && f ? a[a.length - 1][1] - f[1] : 0 }; }).filter(x => x.g > 0).sort((a, b) => b.g - a.g).slice(0, 5);
   gains.forEach(({ v, g }) => { const sp = sv("svg", { class: "lspark", viewBox: "0 0 70 22", preserveAspectRatio: "none" }); miniBars(sp, hourBarsFor(v.id)); box.appendChild(lrow(v, fmt(g), sp)); });
@@ -1501,7 +1509,7 @@ function renderRows() {
     h.appendChild(el("span", "note", list.length + "")); h.appendChild(all); sec.appendChild(h);
     const sc = el("div", "scroller" + (t === "short" ? "" : " wide"));
     list.slice(0, 15).forEach(v => {
-      const c = el("button", "mcard"); c.type = "button"; const mi = el("div", "mi"); mi.appendChild(thumbImg(v)); mi.appendChild(el("span", "d", secs(v.dur)));
+      const c = el("button", "mcard"); c.type = "button"; c.dataset.id = v.id; const mi = el("div", "mi"); mi.appendChild(thumbImg(v)); mi.appendChild(el("span", "d", secs(v.dur)));
       c.append(mi, el("div", "mt", v.title), el("div", "ms", "👁 " + fmt(v.views) + "   👍 " + fmt(v.likes) + (v.privacy !== "public" ? "   🔒 " + v.privacy : "")));
       c.addEventListener("click", () => openDetail(v.id)); sc.appendChild(c);
     });
@@ -1509,9 +1517,14 @@ function renderRows() {
   });
 }
 let rowsSig = "";
-function renderRowsIfChanged() { const sig = videos.map(v => v.id + v.views + v.likes).join(); if (sig !== rowsSig) { rowsSig = sig; renderRows(); } }
+function renderRowsIfChanged() {
+  const sig = videos.map(v => v.id + typeOf(v) + v.privacy + v.title).join();
+  if (sig !== rowsSig && !$("rows").matches(":hover")) { rowsSig = sig; renderRows(); return; }
+  // only numbers changed: update them in place (keeps your scroll position and clicks)
+  document.querySelectorAll("#rows .mcard").forEach(c => { const v = videos.find(x => x.id === c.dataset.id); if (v) { const t = "👁 " + fmt(v.views) + "   👍 " + fmt(v.likes) + (v.privacy !== "public" ? "   🔒 " + v.privacy : ""); const ms = c.querySelector(".ms"); if (ms.textContent !== t) ms.textContent = t; } });
+}
 function renderMini() {
-  const box = $("miniWall"); if (!box) return;
+  const box = $("miniWall"); if (!box || box.closest("[hidden]")) return;
   const list = videos.filter(v => v.privacy === "public" && typeOf(v) === "short").sort((a, b) => (hourGain(b.id) ?? -1) - (hourGain(a.id) ?? -1) || b.views - a.views).slice(0, 4);
   if (!list.length) { cardMaps.miniWall.clear(); box.textContent = ""; box.appendChild(el("div", "note", channel ? "No public Shorts yet." : "Shows up once you're connected.")); return; }
   placeCards(box, cardMaps.miniWall, list);
