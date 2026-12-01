@@ -17,7 +17,7 @@
 body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
 .wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;color:#fff;overflow:hidden}
+.logo{width:42px;height:42px;border-radius:8px;background:transparent;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;color:#fff;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
 h1{font-family:var(--display);font-size:24px;margin:0;letter-spacing:-.01em}
 .sub{color:var(--mute);font-size:13px}
@@ -311,7 +311,7 @@ table.board tr:hover td{background:rgba(242,193,78,.06)}
       <div class="note err" id="anErr" hidden></div>
       <section class="kpis" id="anKpis"></section>
       <section class="card">
-      <h2>Best uploads
+      <h2>Best uploads <span class="note">(all time)</span>
         <span class="tabs" role="group" aria-label="Type">
           <button class="tab" data-bt="short" aria-pressed="true">Shorts</button>
           <button class="tab" data-bt="video" aria-pressed="false">Videos</button>
@@ -407,7 +407,8 @@ const sv = (tag, attrs) => { const e = document.createElementNS(NS, tag); for (c
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const pad = n => String(n).padStart(2, "0");
 const dstr = d => d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
-const secs = t => { t = Math.max(0, Math.round(t)); return Math.floor(t / 60) + ":" + pad(t % 60); };
+const dur = t => t == null ? "—" : t < 60 ? Math.round(t) + "s" : secs(t);
+const secs = t => { t = Math.max(0, Math.round(t || 0)); const h = Math.floor(t / 3600), m = Math.floor(t % 3600 / 60); return (h ? h + ":" + pad(m) : m) + ":" + pad(t % 60); };
 const store = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} } };
 
 const DEFAULT_CID = "626735278641-0445ep07402fmrhbet4pdvcojqqt4hls.apps.googleusercontent.com";
@@ -553,7 +554,7 @@ async function loadPerVideo(today) {
 async function loadAnalytics() {
   const today = pday();
   try { const got = await loadPerVideo(today); if (Object.keys(got).length) an = got; anErr = ""; }
-  catch (e) { if (e.auth) throw e; anErr = e.message || String(e); }
+  catch (e) { if (e.auth || e.reason === "insufficientPermissions" || /insufficient.*(scope|permission)/i.test(e.message || "")) throw e; anErr = e.message || String(e); }
   $("anErr").hidden = !anErr; $("anErr").textContent = anErr ? "YouTube Analytics error: " + anErr + " (Settings → Run check helps fix this.)" : "";
   const start = new Date(Date.now() - 28 * 864e5);
   try {
@@ -629,13 +630,13 @@ function renderKpis(cached) {
   if (!channel) return;
   const at0 = Date.now(), s = { t: at0, subs: channel.subs, views: channel.views };
   const l = samples[samples.length - 1]; if (!cached && (!l || at0 - l.t > 30e3)) { samples.push(s); samples = samples.slice(-6000); store.set(KEY, samples); }
-  $("chName").textContent = channel.title + " Studio"; $("chHandle").textContent = channel.handle; $("acctNote").textContent = "Connected as " + channel.title + " (" + channel.handle + ").";
+  $("chName").textContent = channel.title + " Studio"; $("chHandle").textContent = channel.handle; $("acctNote").textContent = "Connected as " + channel.title + (channel.handle ? " (" + channel.handle + ")" : "") + ".";
   const bumpEl = (id, txt) => { const e = $(id); if (e.textContent !== txt) { const was = e.textContent; e.textContent = txt; if (was !== "—") { e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); } } };
   bumpEl("kSubs", fmt(s.subs)); bumpEl("kViews", fmt(s.views));
   const t0 = new Date(); t0.setHours(0, 0, 0, 0); const first = samples.find(x => x.t >= t0.getTime()) || s;
   const ds = s.subs - first.subs, dv = s.views - first.views;
   $("dSubs").textContent = (ds >= 0 ? "+" : "") + fmt(ds) + " since " + (first.t > t0.getTime() + 60e3 ? new Date(first.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "midnight"); $("dSubs").className = "delta" + (ds > 0 ? " up" : "");
-  $("dViews").textContent = (dv >= 0 ? "+" : "") + fmt(dv) + " today"; $("dViews").className = "delta" + (dv > 0 ? " up" : "");
+  $("dViews").textContent = (dv >= 0 ? "+" : "") + fmt(dv) + (first.t > t0.getTime() + 60e3 ? " since " + new Date(first.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : " today"); $("dViews").className = "delta" + (dv > 0 ? " up" : "");
   const ha = samples.find(x => x.t >= at0 - 3600e3);
   if (ha && at0 - ha.t > 10 * 60e3) { $("kVph").textContent = fmt(Math.round((s.views - ha.views) / ((at0 - ha.t) / 3600e3))); $("dVph").textContent = "Measured over the last " + Math.round((at0 - ha.t) / 60e3) + " min"; }
   if (!cached && lastSubs != null && s.subs > lastSubs) notify("+" + (s.subs - lastSubs) + " subscriber" + (s.subs - lastSubs > 1 ? "s" : "") + "! You're now at " + fmt(s.subs));
@@ -694,14 +695,14 @@ function chart() {
   const xs = pts.map(p => p.t), ys = pts.map(p => p.v), x0 = Math.min(...xs), x1 = Math.max(...xs);
   const bars = metric.startsWith("d"), y0 = bars ? Math.min(0, ...ys) : Math.min(...ys), y1 = Math.max(...ys, y0 + 1);
   const sx = t => P + (t - x0) / Math.max(1, x1 - x0) * (W - 2 * P), sy = v => H - P - (v - y0) / Math.max(1, y1 - y0) * (H - 2 * P);
-  for (let i = 0; i <= 3; i++) { const y = P + i * (H - 2 * P) / 3; svg.appendChild(sv("line", { x1: P, x2: W - P, y1: y, y2: y, stroke: "#2a2a33" })); }
+  for (let i = 0; i <= 3; i++) { const y = P + i * (H - 2 * P) / 3; svg.appendChild(sv("line", { x1: P, x2: W - P, y1: y, y2: y, stroke: "rgba(255,240,210,.08)" })); }
   if (bars) {
     const bw = Math.max(3, (W - 2 * P) / pts.length - 4);
-    pts.forEach(p => { const y = sy(Math.max(0, p.v)), yb = sy(Math.min(0, p.v)); const r = sv("rect", { x: sx(p.t) - bw / 2, y, width: bw, height: Math.max(1, yb - y), rx: 2, fill: p.v < 0 ? "#ff8a3b" : "#ff3b3b" }); const ti = sv("title", {}); ti.textContent = new Date(p.t).toLocaleDateString([], { month: "short", day: "numeric" }) + ": " + fmt(p.v); r.appendChild(ti); svg.appendChild(r); });
+    pts.forEach(p => { const y = sy(Math.max(0, p.v)), yb = sy(Math.min(0, p.v)); const r = sv("rect", { x: sx(p.t) - bw / 2, y, width: bw, height: Math.max(1, yb - y), rx: 2, fill: p.v < 0 ? "#d9452b" : "#f2c14e" }); const ti = sv("title", {}); ti.textContent = new Date(p.t).toLocaleDateString([], { month: "short", day: "numeric" }) + ": " + fmt(p.v); r.appendChild(ti); svg.appendChild(r); });
   } else {
     const d = pts.map((p, i) => (i ? "L" : "M") + sx(p.t).toFixed(1) + " " + sy(p.v).toFixed(1)).join(" ");
-    svg.appendChild(sv("path", { d: d + ` L${sx(x1)} ${H - P} L${sx(x0)} ${H - P} Z`, fill: "rgba(255,59,59,.15)" }));
-    svg.appendChild(sv("path", { d, fill: "none", stroke: "#ff3b3b", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
+    svg.appendChild(sv("path", { d: d + ` L${sx(x1)} ${H - P} L${sx(x0)} ${H - P} Z`, fill: "rgba(109,187,60,.16)" }));
+    svg.appendChild(sv("path", { d, fill: "none", stroke: "#6dbb3c", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
   }
   const lb = (txt, x, y, a) => svg.appendChild(Object.assign(sv("text", { x, y, "text-anchor": a }), { textContent: txt }));
   lb(fmt(y1), P, 13, "start"); lb(fmt(y0), P, H - 5, "start");
@@ -774,7 +775,7 @@ function updateCard(c, v, hotMax) {
   c.dur.textContent = (typeOf(v) === "short" ? "" : TYPE_NAME[typeOf(v)] + " · ") + secs(v.dur);
   const set = (k, val) => { if (c.stat[k].textContent !== val) c.stat[k].textContent = val; };
   set("Watched", a.averageViewPercentage != null ? Math.round(a.averageViewPercentage) + "%" : "—");
-  set("Avg", a.averageViewDuration != null ? a.averageViewDuration + "s" : "—");
+  set("Avg", dur(a.averageViewDuration));
   set("Stayed", a.engagedViews != null && a.views ? pct(a.engagedViews / a.views) : "—");
   set("Last hr", hg != null ? "+" + fmt(hg) : "—");
   set("Likes", fmt(v.likes)); set("Subs", a.subscribersGained != null ? "+" + fmt(a.subscribersGained) : "—");
@@ -792,7 +793,7 @@ function renderPlan() {
     tr.appendChild(el("td", "mono", when.toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })));
     tr.appendChild(el("td", "", v.title));
     const c3 = el("td", dup ? "err" : "", k + (dup ? " ⚠ same type that day" : "")); tr.appendChild(c3);
-    tr.appendChild(el("td", "", v.privacy === "public" ? "Live" : v.publishAt ? "Scheduled" : v.privacy));
+    tr.appendChild(el("td", "", v.privacy === "public" ? (v.live ? "Livestream" : "Posted") : v.publishAt ? "Scheduled" : v.privacy));
     tb.appendChild(tr);
   });
   if (!soon.length) { const tr = el("tr"); const td = el("td", "note", channel ? "Nothing scheduled and nothing posted in the last 3 days." : "Connect to see your schedule."); td.colSpan = 4; tr.appendChild(td); tb.appendChild(tr); }
@@ -821,23 +822,24 @@ function openDetail(id) {
   const S = $("dStats"); S.textContent = "";
   const stat = (lab, val, sm) => { const d = el("div", "stat"); d.appendChild(el("span", "", lab)); d.appendChild(el("b", "", val)); if (sm) d.appendChild(el("small", "", sm)); S.appendChild(d); };
   stat("Views (live)", fmt(v.views), hourGain(id) != null ? "+" + fmt(hourGain(id)) + " in the last hour" : "");
-  const avgOf = k => { const xs = Object.values(an).map(o => o[k]).filter(x => x != null); return xs.length ? xs.reduce((s2, x) => s2 + x, 0) / xs.length : null; };
-  const cmp = (val, avg, unit) => val == null || avg == null ? "" : (val >= avg ? "▲ " : "▼ ") + "your avg " + Math.round(avg) + unit;
-  stat("Avg watched", a.averageViewPercentage != null ? Math.round(a.averageViewPercentage) + "%" : "—", cmp(a.averageViewPercentage, avgOf("averageViewPercentage"), "%") || "over 100% means people rewatch");
-  stat("Avg watch time", a.averageViewDuration != null ? a.averageViewDuration + "s" : "—", "of " + v.dur + "s" + (cmp(a.averageViewDuration, avgOf("averageViewDuration"), "s") ? " · " + cmp(a.averageViewDuration, avgOf("averageViewDuration"), "s") : ""));
+  const vt = typeOf(v), avgOfType = k => { const xs = videos.filter(o => typeOf(o) === vt && an[o.id] && an[o.id][k] != null).map(o => an[o.id][k]); return xs.length ? xs.reduce((s2, x) => s2 + x, 0) / xs.length : null; };
+  const cmp = (val, avg, unit) => val == null || avg == null ? "" : (val >= avg ? "▲ " : "▼ ") + "your avg " + (unit === "s" ? dur(avg) : Math.round(avg) + unit);
+  stat("Avg watched", a.averageViewPercentage != null ? Math.round(a.averageViewPercentage) + "%" : "—", cmp(a.averageViewPercentage, avgOfType("averageViewPercentage"), "%") || "over 100% means people rewatch");
+  stat("Avg watch time", dur(a.averageViewDuration), "of " + dur(v.dur) + (cmp(a.averageViewDuration, avgOfType("averageViewDuration"), "s") ? " · " + cmp(a.averageViewDuration, avgOfType("averageViewDuration"), "s") : ""));
   stat("Stayed to watch", a.engagedViews != null && a.views ? pct(a.engagedViews / a.views) : "—", "the rest swiped away early");
   stat("Watch time", a.estimatedMinutesWatched != null ? fmt(Math.round(a.estimatedMinutesWatched)) + " min" : "—");
-  stat("Still watching at 3s", r && r.pts.length ? Math.round(at(r, 3 / Math.max(1, v.dur))[1] * 100) + "%" : "—", "your hook");
+  const hookAt = vt === "short" ? 3 : 30;
+  stat("Still watching at " + hookAt + "s", r && r.pts.length ? Math.round(at(r, hookAt / Math.max(1, v.dur))[1] * 100) + "%" : "—", "your hook");
   stat("Likes", fmt(v.likes), v.views ? pct(v.likes / v.views, 1) + " of viewers" : "");
   stat("Subs gained", a.subscribersGained != null ? "+" + fmt(a.subscribersGained) : "—", a.subscribersGained != null && a.views ? (a.subscribersGained / a.views * 1000).toFixed(1) + " per 1K views" : "");
   stat("Shares · comments", fmt(a.shares) + " · " + fmt(v.comments));
-  if (res && res.relAvg != null) stat("Vs similar Shorts", res.relAvg >= 0.6 ? "Above avg" : res.relAvg >= 0.4 ? "Average" : "Below avg", "YouTube's own comparison");
+  if (res && res.relAvg != null) stat(vt === "short" ? "Vs similar Shorts" : "Vs similar videos", res.relAvg >= 0.6 ? "Above avg" : res.relAvg >= 0.4 ? "Average" : "Below avg", "YouTube's own comparison");
   const M = $("dMoments"); M.textContent = "";
   if (res && res.moments.length) res.moments.forEach(m => { const d = el("button", "moment"); d.type = "button"; d.appendChild(el("b", "", secs(m.x * v.dur))); d.appendChild(el("span", "", Math.round(m.lost * 100) + "% of viewers swiped away between " + secs(m.x * v.dur) + " and " + secs(m.x2 * v.dur) + " · ▶ play this bit")); d.addEventListener("click", () => playDetail(Math.max(0, m.x * v.dur - 2))); M.appendChild(d); });
-  else M.appendChild(el("div", "note", r ? (r.pts.length ? "No big swipe-off spots. People leave slowly and evenly." : "YouTube hasn't sent the retention graph for this Short through its API yet" + (r.err ? " (" + r.err + ")" : "") + ". Watch %, watch time and stayed % still work. It checks again every 2 hours.") : "Loading…"));
+  else M.appendChild(el("div", "note", r ? (r.pts.length ? "No big swipe-off spots. People leave slowly and evenly." : "YouTube hasn't sent the retention graph for this one through its API yet" + (r.err ? " (" + r.err + ")" : "") + ". Watch %, watch time and stayed % still work. It checks again every 2 hours.") : "Loading…"));
   $("dNote").textContent = "Red dashed lines show where people swipe away. Hover to see how many are still watching at each second, or press Play to watch the Short with the lines. Retention updates about once a day.";
   $("dStudio").href = "https://studio.youtube.com/video/" + id + "/analytics/tab-overview/period-default";
-  $("dWatchLink").href = "https://www.youtube.com/shorts/" + id;
+  $("dWatchLink").href = vt === "short" ? "https://www.youtube.com/shorts/" + id : "https://www.youtube.com/watch?v=" + id;
   $("drawer").classList.add("open"); $("dClose").focus();
   if (!r) loadRetention(id).then(() => { if (openId === id) openDetail(id); renderWall(); }).catch(() => {});
 }
@@ -930,9 +932,11 @@ function handleErr(e) {
   if (e && e.net) { status("Offline. Retrying shortly…", "err"); return; }
   if (e && (e.reason === "accessNotConfigured" || /has not been used|is disabled|SERVICE_DISABLED/i.test(e.message || ""))) { status("Turn on the YouTube APIs in Google Cloud.", "err"); showSetup("Google says the YouTube Data API or YouTube Analytics API is turned off in your Cloud project. Turn both on, then press Refresh."); return; }
   if (e && e.reason === "quotaExceeded") { status("YouTube's daily limit hit. Back tomorrow.", "err"); return; }
+  if (e && (e.reason === "rateLimitExceeded" || e.reason === "userRateLimitExceeded" || e.status === 429)) { status("YouTube asked us to slow down. Retrying…", "err"); return; }
+  if (e && (e.reason === "insufficientPermissions" || /insufficient.*(scope|permission)/i.test(e.message || ""))) { status("Missing a YouTube permission.", "err"); if (!permWarned) { permWarned = true; showSetup("Google didn't give the app every permission, so watch time and retention can't load. Press Sign in with Google again and make sure BOTH YouTube boxes are ticked on Google's screen."); } return; }
   status("YouTube error: " + (e && e.message || e), "err");
 }
-let timer = null, anTimer = null, busy = false, busyAt = 0, slowBusy = false, lastOk = 0, nextAt = 0, sources = [];
+let permWarned = false, timer = null, anTimer = null, busy = false, busyAt = 0, slowBusy = false, lastOk = 0, nextAt = 0, sources = [];
 function interval() { const hidden = document.visibilityState === "hidden"; const u = units(); return u > 8500 ? 120e3 : hidden ? 60e3 : u > 6000 ? 30e3 : 15e3; }
 function saveCache() { store.set(CKEY, { channel, videos, an, daily, sources, ids }); }
 function loadCache() {
@@ -940,7 +944,7 @@ function loadCache() {
   channel = c.channel; videos = c.videos || []; an = c.an || {}; daily = c.daily || []; sources = c.sources || []; ids = c.ids || [];
   videos.forEach(v => prevViews[v.id] = v.views);
   renderKpis(true); renderWall(); renderPlan(); renderBoard(); renderAnKpis(); chart(); if (sources.length) renderSources(sources);
-  if (daily.length) { const mins = daily.reduce((a, r) => a + (r.estimatedMinutesWatched || 0), 0); $("kWatch").textContent = fmt(Math.round(mins / 6) / 10) + " h"; weekKpi(); }
+  if (daily.length) { const mins = daily.reduce((a, r) => a + (r.estimatedMinutesWatched || 0), 0); $("kWatch").textContent = fmt(Math.round(mins / 6) / 10) + " h"; $("dWatch").textContent = fmt(Math.round(mins)) + " minutes in the last 28 days"; weekKpi(); }
   return true;
 }
 async function pool(items, n, fn) { const q2 = items.slice(); await Promise.all(Array.from({ length: n }, async () => { while (q2.length) await fn(q2.shift()); })); }
@@ -961,7 +965,7 @@ async function slow() {
   lastSlow = Date.now();
   try {
     await loadAnalytics(); chart(); renderWall(); renderBoard(); renderAnKpis(); saveCache();
-    const pub = sorted().filter(v => v.privacy === "public");
+    const pub = videos.filter(v => v.privacy === "public").sort((a, b) => b.views - a.views);
     let authErr = null;
     await pool(pub, 3, async v => { if (authErr) return; try { await loadRetention(v.id); renderWall(); } catch (e) { if (e.auth) authErr = e; } });
     if (authErr) throw authErr;
@@ -986,7 +990,7 @@ async function go() {
   await tick(); loop(); slow();
   anTimer = setInterval(slow, 20 * 60e3);
 }
-$("refresh").addEventListener("click", async () => { if (busy) return; await tick(); if (timer) loop(); if (openId) { await loadRetention(openId, true).catch(() => {}); openDetail(openId); } slow(); });
+$("refresh").addEventListener("click", async () => { if (busy) return; const rb = $("refresh"); rb.disabled = true; rb.textContent = "↻ Refreshing…"; await tick(); rb.disabled = false; rb.textContent = "↻ Refresh"; if (timer) loop(); if (openId) { await loadRetention(openId, true).catch(() => {}); openDetail(openId); } slow(); });
 $("signOut").addEventListener("click", async () => { stop(); try { await local("/api/signout", { method: "POST" }); } catch (e) {} tok = { access: "", exp: 0 }; $("refresh").hidden = $("signOut").hidden = true; $("acctNote").textContent = "Signed out."; status("Signed out"); showSetup(""); });
 let lastStatus = null;
 function showSetup(msg, st) {
@@ -1110,18 +1114,18 @@ setInterval(versionCheck, 60e3);
 // ---------------- app icon ----------------
 function drawIcon() {
   const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
-  const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, "#ff3b3b"); g.addColorStop(1, "#ff8a3b");
+  const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, "#6dbb3c"); g.addColorStop(1, "#3f7d22");
   x.fillStyle = g; x.beginPath(); x.roundRect(8, 8, 240, 240, 56); x.fill();
-  x.fillStyle = "#fff"; x.font = "bold 150px 'Space Grotesk', system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("o", 128, 112);
+  x.fillStyle = "#f2c14e"; x.font = "bold 150px 'Pixelify Sans', 'Space Grotesk', system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("o", 128, 112);
   x.lineWidth = 14; x.lineCap = "round";
-  [["#3ddc84", [[40, 190], [100, 196]]], ["#ffcc4d", [[100, 196], [150, 206]]], ["#0f0f12", [[150, 206], [216, 214]]]].forEach(([col, p]) => { x.strokeStyle = col; x.beginPath(); x.moveTo(...p[0]); x.lineTo(...p[1]); x.stroke(); });
+  [["#f4ead8", [[40, 190], [100, 196]]], ["#f2c14e", [[100, 196], [150, 206]]], ["#d9452b", [[150, 206], [216, 214]]]].forEach(([col, p]) => { x.strokeStyle = col; x.beginPath(); x.moveTo(...p[0]); x.lineTo(...p[1]); x.stroke(); });
   return c.toDataURL("image/png");
 }
 
 // ---------------- start ----------------
 (async () => {
   renderWall(); renderPlan(); renderBoard(); chart();
-  try { const li = el("img"); li.src = drawIcon(); li.alt = ""; $("logo").textContent = ""; $("logo").appendChild(li); } catch (e) {}
+  try { const li = el("img"); li.src = "/favicon.ico"; li.onerror = () => { li.onerror = null; li.src = drawIcon(); }; li.alt = ""; $("logo").textContent = ""; $("logo").appendChild(li); } catch (e) {}
   if (!loadCache() && samples.length) { const s = samples[samples.length - 1]; $("kSubs").textContent = fmt(s.subs); $("kViews").textContent = fmt(s.views); goals(s); }
   alertLabel(); show(page);
   let st;
