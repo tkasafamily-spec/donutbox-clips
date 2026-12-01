@@ -194,7 +194,7 @@ while ($true) {
   $loopAt = $now
   if (-not $busy) {
     if (($now - $last).TotalSeconds -lt 10) { Start-Sleep -Milliseconds 8 } else { Start-Sleep -Milliseconds 40 }   # light on CPU when idle
-    if ($open.Count -eq 0 -and ($now - $last).TotalMinutes -gt 120) { break }   # app closed for 2 hours: stop
+    if ($open.Count -eq 0 -and ($now - $last).TotalHours -gt 12) { break }   # app closed for 12 hours: stop
   }
 }
 $listener.Stop(); Log 'helper stopped'
