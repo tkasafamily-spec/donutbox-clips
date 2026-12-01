@@ -317,6 +317,19 @@ button,.btn,.tab,.kpi,.nav,.lrow,.mcard,.short,.moment,.tipr,.chartwrap,.big,.tl
 button,.kpi[data-k],.kpi[data-ak],.lrow,.mcard,.short,.moment{cursor:pointer}
 button:focus:not(:focus-visible),.kpi:focus:not(:focus-visible){outline:none}
 img{-webkit-user-drag:none;user-select:none}
+/* readable text + real colours (white boxes had white text) */
+:root{--accent:#ff4e45;--warn:#ffb84d;--mute:#bdbdbd}
+#dTimeline text{fill:#c8c8c8;font-size:13px}
+#dTimeline .lbl{fill:#fff;font:800 14px var(--body)}
+.legend{color:#cfcfcf}
+.note{color:#bdbdbd}
+/* chart extras */
+.chart .typ{font:700 11px var(--body);fill:#9a9a9a;letter-spacing:.04em;text-transform:uppercase}
+.chartwrap.loading::after{content:"";position:absolute;inset:14px 12px 34px 52px;border-radius:10px;background:linear-gradient(90deg,#262626 25%,#303030 50%,#262626 75%);background-size:200% 100%;animation:shim 1.2s infinite linear}
+@keyframes shim{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.chartwrap.loading::after{animation:none}}
+.logo.pfp{border-radius:50%;background:#222}
+.logo.pfp img{border-radius:50%}
 /* tips */
 .tips{display:grid;gap:8px}
 .tipr{display:flex;gap:12px;align-items:flex-start;background:#2a2a2a;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.4}
@@ -575,6 +588,7 @@ img{-webkit-user-drag:none;user-select:none}
             <div class="note" id="dNote"></div>
           </div>
         </div>
+        <div class="legend" id="tlLegend"><span><i style="background:#3ea6ff"></i>Blue: people keep watching</span><span><i style="background:#ffb84d"></i>Orange: some swipe away</span><span><i style="background:#ff4e45"></i>Red: lots swipe away</span></div>
         <div class="tlwrap"><svg id="dTimeline" viewBox="0 0 1000 240" preserveAspectRatio="none" role="img" aria-label="Swipe-off timeline"></svg><div class="tip" id="dTlTip"></div></div>
       </section>
       <section class="card">
@@ -678,7 +692,7 @@ function parseDur(s) { const m = /PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/.exec(s ||
 async function loadChannel() {
   const j = await api(q(DATA + "channels", { part: "snippet,statistics,contentDetails", mine: "true" }));
   const c = j.items && j.items[0]; if (!c) throw new Error("No YouTube channel on this Google account. Sign in with the account that owns oreok.");
-  channel = { id: c.id, title: c.snippet.title, handle: c.snippet.customUrl || "", uploads: c.contentDetails.relatedPlaylists.uploads, subs: +c.statistics.subscriberCount, views: +c.statistics.viewCount, vids: +c.statistics.videoCount, pic: c.snippet.thumbnails && (c.snippet.thumbnails.default || {}).url };
+  channel = { id: c.id, title: c.snippet.title, handle: c.snippet.customUrl || "", uploads: c.contentDetails.relatedPlaylists.uploads, subs: +c.statistics.subscriberCount, views: +c.statistics.viewCount, vids: +c.statistics.videoCount, pic: c.snippet.thumbnails && (c.snippet.thumbnails.high || c.snippet.thumbnails.medium || c.snippet.thumbnails.default || {}).url };
   return channel;
 }
 let ids = [], idsAt = 0;
@@ -803,7 +817,7 @@ function analyse(r) {
   for (let i = 1; i < p.length; i++) {
     const step = Math.max(0.001, p[i][0] - p[i - 1][0]) * 100;
     const drop = (p[i - 1][1] - p[i][1]) / w0 * 100 / step;
-    segs.push({ i, drop, col: drop < 0.35 ? "#ffffff" : drop < 0.9 ? "#9a9a9a" : "#ff5a5a" });
+    segs.push({ i, drop, col: drop < 0.35 ? "#3ea6ff" : drop < 0.9 ? "#ffb84d" : "#ff4e45" });
   }
   const wins = [];
   for (let i = 0; i + 3 < p.length; i++) wins.push({ i, x: p[i][0], x2: p[i + 3][0], lost: (p[i][1] - p[i + 3][1]) / w0 });
@@ -827,7 +841,7 @@ function drawLine(svg, r, big) {
   const X = x => 4 + x * 82, Y = w => 150 - (w / maxW) * 88;
   svg.appendChild(sv("line", { x1: 4, x2: 86, y1: Y(maxW >= 1 ? 1 : maxW), y2: Y(maxW >= 1 ? 1 : maxW), stroke: "#fff", "stroke-opacity": ".25", "stroke-dasharray": "2 2", "vector-effect": "non-scaling-stroke" }));
   a.segs.forEach(s => svg.appendChild(sv("line", { x1: X(p[s.i - 1][0]), y1: Y(p[s.i - 1][1]), x2: X(p[s.i][0]), y2: Y(p[s.i][1]), stroke: s.col, "stroke-width": big ? 4 : 3, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })));
-  if (a.moments[0]) { const m = a.moments[0], mid = p[m.i + 1]; svg.appendChild(sv("circle", { cx: X(mid[0]), cy: Y(mid[1]), r: big ? 1.4 : 2, fill: "#fff", stroke: "var(--accent)", "stroke-width": 2, "vector-effect": "non-scaling-stroke" })); }
+  if (a.moments[0]) { const m = a.moments[0], mid = p[m.i + 1]; const dx = X(mid[0]), dy = Y(mid[1]); svg.appendChild(sv("line", { x1: dx, x2: dx, y1: dy, y2: dy, stroke: "#ff4e45", "stroke-width": big ? 14 : 10, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })); svg.appendChild(sv("line", { x1: dx, x2: dx, y1: dy, y2: dy, stroke: "#fff", "stroke-width": big ? 7 : 5, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })); }
   return a;
 }
 
@@ -838,6 +852,7 @@ function renderKpis(cached) {
   const vsum = videos.reduce((a, v) => a + (v.views || 0), 0);
   const at0 = Date.now(), s = { t: at0, subs: channel.subs, views: channel.views, vsum };
   const l = samples[samples.length - 1]; if (!cached && (!l || at0 - l.t > 30e3)) { samples.push(s); samples = samples.slice(-6000); store.set(KEY, samples); }
+  if (channel.pic) { const li = $("logo").querySelector("img"); if (li && li.dataset.pic !== channel.pic) { li.dataset.pic = channel.pic; li.onerror = () => { li.onerror = null; li.src = drawIcon(); $("logo").classList.remove("pfp"); }; li.src = channel.pic; $("logo").classList.add("pfp"); } }
   $("chName").textContent = channel.title + " Studio"; $("chHandle").textContent = channel.handle; $("acctNote").textContent = "Connected as " + channel.title + (channel.handle ? " (" + channel.handle + ")" : "") + ".";
   const bumpEl = (id, txt) => { const e = $(id); if (e.textContent !== txt) { const was = e.textContent; e.textContent = txt; if (was !== "—") { e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); } } };
   bumpEl("kSubs", fmt(s.subs)); bumpEl("kViews", fmt(s.views));
@@ -962,6 +977,7 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
   svg.setAttribute("viewBox", "0 0 " + W + " " + H);
   const data = chartData(k, rng), { pts, bars, live, unit } = data, prev = data.prev, sumEl = $(sumId), tip = $(tipId);
   tip.style.display = "none";
+  svg.closest(".chartwrap").classList.toggle("loading", pts.length < (bars ? 1 : 2) && !!channel && !live && !(c.rows && (vdCache[openId] || {}).t));
   if (pts.length < (bars ? 1 : 2)) {
     svg.appendChild(Object.assign(sv("text", { x: W / 2, y: 120, "text-anchor": "middle" }), { textContent: !channel ? "Connect to YouTube to see this." : live ? "The realtime chart fills in while the app is open. Pick 7 days, 28 days, 90 days or 1 year to see past days now." : "Loading from YouTube Analytics…" }));
     sumEl.textContent = ""; if (note) $(note).textContent = ""; return;
@@ -979,10 +995,19 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
     const bw = Math.max(2, step * .7);
     pts.forEach((p, i) => svg.appendChild(sv("rect", { x: X(i) - bw / 2, y: Y(Math.max(0, p.v)), width: bw, height: Math.max(1, Y(0) - Y(Math.max(0, p.v))), rx: 2, fill: p.part ? "rgba(62,166,255,.45)" : "#3ea6ff" })));
   } else {
+    drawChart._typ = false;
+    if (!live && !c.rows && dailyAll.length >= n + 30) {
+      // typical range: the middle half of your days over the 90 days before this period (like Studio's "typical" band)
+      const base = dailyAll.slice(-(n + 90), -n).map(r => c.daily(r)).sort((a2, b2) => a2 - b2);
+      if (base.length >= 20) { const q1 = base[Math.floor(base.length * .25)], q3 = base[Math.floor(base.length * .75)];
+        if (q3 > q1) { svg.appendChild(sv("rect", { x: L, y: Y(Math.min(q3, top)), width: Rr - L, height: Math.max(1, Y(q1) - Y(Math.min(q3, top))), fill: "rgba(255,255,255,.06)" }));
+          drawChart._typ = true; } }
+    }
     if (prev) { const dp = prev.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" "); svg.appendChild(sv("path", { d: dp, fill: "none", stroke: "rgba(255,255,255,.35)", "stroke-width": 1.5, "stroke-dasharray": "4 4" })); }
     const d = pts.map((p, i) => (i ? "L" : "M") + X(i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
     svg.appendChild(sv("path", { d: d + ` L${X(n - 1)} ${Y(0)} L${X(0)} ${Y(0)} Z`, fill: "url(#" + svgId + "f)" }));
-    svg.appendChild(sv("path", { d, fill: "none", stroke: "#3ea6ff", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round" }));
+    const ln = sv("path", { d, fill: "none", stroke: "#3ea6ff", "stroke-width": 2.5, "stroke-linejoin": "round", "stroke-linecap": "round", class: "draw" }); svg.appendChild(ln);
+    try { const len = ln.getTotalLength(); ln.style.strokeDasharray = len; ln.style.strokeDashoffset = len; requestAnimationFrame(() => { ln.style.transition = "stroke-dashoffset .7s ease-out"; ln.style.strokeDashoffset = 0; }); setTimeout(() => { ln.style.strokeDasharray = "none"; }, 900); } catch (e) {}
   }
   // x-axis dates
   const lab = t => data.hourly ? new Date(t).toLocaleTimeString([], { hour: "numeric" }) : live ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : new Date(t).toLocaleDateString([], { day: "numeric", month: "short" });
@@ -1000,7 +1025,7 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
     tip.textContent = "";
     const when = data.hourly ? new Date(p.t).toLocaleString([], { weekday: "short", hour: "numeric" }) + " – " + new Date(p.t + 3600e3).toLocaleTimeString([], { hour: "numeric" }) + (p.part ? " (so far)" : "") : live ? new Date(p.t).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) : new Date(p.t).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short", year: "numeric" });
     tip.append(el("span", "tt-d", when), el("b", "tt-v", fmtV(p.v)), el("span", "tt-u", unit));
-    if (prev && prev[i]) tip.append(el("span", "tt-p", "Previous period: " + fmtV(prev[i].v)));
+    if (prev && prev[i]) { const pv = prev[i].v, ch = pv ? (p.v - pv) / Math.abs(pv) : null; tip.append(el("span", "tt-p", "Same day before: " + fmtV(pv) + (ch != null && isFinite(ch) ? "  (" + (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch * 100)) + "%)" : ""))); }
     tip.style.display = "block";
     const wrapW = bx.width, px = x / W * wrapW, py = Y(p.v) / H * bx.height, tw = tip.offsetWidth || 150, th = tip.offsetHeight || 60;
     tip.style.transform = "none"; tip.style.left = Math.min(wrapW - tw - 4, Math.max(4, px + (px > wrapW * .6 ? -tw - 14 : 14))) + "px"; tip.style.top = Math.max(0, Math.min(bx.height - th, py - th / 2)) + "px";
@@ -1014,7 +1039,7 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
     sumEl.append(el("b", "", fmtV(shown)), document.createTextNode(" " + (c.avg ? unit + " on average" : unit) + " · last " + n + " days"));
     if (prev) { const pt = prev.reduce((a, p) => a + p.v, 0), ps = c.avg ? pt / n : pt; if (ps > 0) { const ch = (shown - ps) / Math.abs(ps); const sp = el("span", ch >= 0 ? "cmp up" : "cmp down", (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch * 100)) + "% vs the " + n + " days before"); sumEl.append(sp); } }
   }
-  if (note) $(note).textContent = live ? (data.hourly ? "Each bar = views in that hour. Point at a bar to see it. The faded bar is this hour so far." : "Live, straight from YouTube while the app is open.") : "Point at the line to see each day." + (prev ? " Grey dashed line = the " + n + " days before, to compare." : "") + " YouTube Analytics runs about 2 days behind.";
+  if (note) $(note).textContent = live ? (data.hourly ? "Each bar = views in that hour. Point at a bar to see it. The faded bar is this hour so far." : "Live, straight from YouTube while the app is open.") : "Point at the line to see each day." + (prev ? " Grey dashed line = the " + n + " days before, to compare." : "") + (drawChart._typ ? " Shaded band = your normal range." : "") + " YouTube Analytics runs about 2 days behind.";
 }
 function chart(force) {
   if (page !== "home") return;
@@ -1330,29 +1355,34 @@ function drawQuick(svg, v, marks) {
     const x = Math.min(85, Math.max(5, X(m.f))), col = m.kind === "swipe" ? "#ffffff" : "#8a8a8a";
     svg.appendChild(sv("line", { x1: x, x2: x, y1: 10 + i * 9, y2: 152, stroke: col, "stroke-width": 2.5, "stroke-dasharray": "5 4", "vector-effect": "non-scaling-stroke" }));
     const w = Math.min(60, m.label.length * 2.15 + 5), cx = Math.min(86 - w / 2, Math.max(w / 2 + 1, x));
-    svg.appendChild(sv("rect", { x: cx - w / 2, y: 12 + i * 9, width: w, height: 7, rx: 1.5, fill: col }));
+    svg.appendChild(sv("rect", { x: cx - w / 2, y: 12 + i * 9, width: w, height: 7, rx: 1.5, fill: m.kind === "swipe" ? "#fff" : "#4a4a4a" }));
     const tx = sv("text", { x: cx, y: 17.2 + i * 9, "text-anchor": "middle", fill: m.kind === "swipe" ? "#000" : "#fff", "font-size": "3.9", "font-weight": "800", "font-family": "Inter, sans-serif" }); tx.textContent = m.label; svg.appendChild(tx);
   });
   const h = sv("line", { class: "playhead", y1: 6, y2: 156, stroke: "#3ddc84", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = 4; h.dataset.w = 82; h.style.display = "none"; svg.appendChild(h);
 }
 function addMarks(svg, r, v, res) {
   const p = r.pts, X = x => 4 + x * 82;
+  const lg = sv("g", {});
   res.moments.forEach((m, i) => {
     const x = X(p[m.i + 1][0]);
-    svg.appendChild(sv("line", { x1: x, x2: x, y1: 10, y2: 152, stroke: "var(--accent)", "stroke-width": 2.5, "stroke-dasharray": "5 4", "vector-effect": "non-scaling-stroke" }));
-    const lab = "-" + Math.round(m.lost * 100) + "% · " + secs(m.x * v.dur), cx = Math.min(75, Math.max(15, x));
-    svg.appendChild(sv("rect", { x: cx - 13, y: 12 + i * 9, width: 26, height: 7, rx: 1.5, fill: "var(--accent)" }));
-    const tx = sv("text", { x: cx, y: 17.2 + i * 9, "text-anchor": "middle", fill: "#fff", "font-size": "4.2", "font-weight": "700", "font-family": "JetBrains Mono, monospace" }); tx.textContent = lab; svg.appendChild(tx);
+    svg.appendChild(sv("line", { x1: x, x2: x, y1: 10, y2: 152, stroke: "#ff4e45", "stroke-width": 2.5, "stroke-dasharray": "5 4", "vector-effect": "non-scaling-stroke" }));
+    const lab = "-" + Math.round(m.lost * 100) + "% " + secs(m.x * v.dur), w = lab.length * 2.5 + 5, cx = Math.min(87 - w / 2, Math.max(w / 2 + 3, x));
+    lg.appendChild(sv("rect", { x: cx - w / 2, y: 12 + i * 9, width: w, height: 7, rx: 1.5, fill: "#ff4e45" }));
+    const tx = sv("text", { x: cx, y: 17.2 + i * 9, "text-anchor": "middle", fill: "#fff", "font-size": "4", "font-weight": "800", "font-family": "Inter, sans-serif" }); tx.textContent = lab; lg.appendChild(tx);
   });
+  svg.appendChild(lg);
   const h = sv("line", { class: "playhead", y1: 6, y2: 156, stroke: "var(--warn)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = 4; h.dataset.w = 82; h.style.display = "none"; svg.appendChild(h);
 }
 function drawTimeline(r, v, res) {
   const svg = $("dTimeline"); svg.closest(".tlwrap").hidden = false; while (svg.firstChild) svg.removeChild(svg.firstChild);
   svg.onpointermove = svg.onpointerleave = svg.onclick = null;
-  const VW = Math.round(svg.getBoundingClientRect().width) || 1000; svg.setAttribute("viewBox", "0 0 " + VW + " 240");
+  const VW0 = Math.round(svg.getBoundingClientRect().width);
+  if (!VW0 && !drawTimeline._retry) { drawTimeline._retry = 1; requestAnimationFrame(() => { drawTimeline._retry = 0; if (openId === v.id) drawTimeline(r, v, res); }); }
+  const VW = VW0 || 1000; svg.setAttribute("viewBox", "0 0 " + VW + " 240");
   const L = 56, Rr = VW - 15, T = 34, B = 170, W = Rr - L;
   if (!r || !res) {
     const marks = quickMarks(v, an[v.id]);
+    $("tlLegend").hidden = true;
     if (!marks.length) { svg.closest(".tlwrap").hidden = true; return; }
     const X = f => L + f * W, avg = marks.find(m => m.kind === "avg"), sw = marks.find(m => m.kind === "swipe");
     svg.appendChild(sv("rect", { x: L, y: 120, width: W, height: 26, rx: 13, fill: "rgba(255,255,255,.08)" }));
@@ -1366,7 +1396,7 @@ function drawTimeline(r, v, res) {
       let bx = Math.min(Rr - w, Math.max(L, x - w / 2)), row = 0; while (used.some(u => u.row === row && bx < u.x2 + 6 && bx + w > u.x1 - 6)) row++;
       used.push({ x1: bx, x2: bx + w, row });
       const y = 4 + row * 30;
-      svg.appendChild(sv("rect", { x: bx, y, width: w, height: 24, rx: 5, fill: col }));
+      svg.appendChild(sv("rect", { x: bx, y, width: w, height: 24, rx: 6, fill: m.kind === "swipe" ? "#fff" : "#4a4a4a" }));
       const t = sv("text", { x: bx + w / 2, y: y + 17, "text-anchor": "middle", class: "lbl" }); if (m.kind === "swipe") t.setAttribute("style", "fill:#000"); t.textContent = lab; svg.appendChild(t);
     });
     const note = sv("text", { x: L, y: 190 }); note.textContent = "YouTube doesn't give a second-by-second graph for Shorts through its API, so this shows the 2 real numbers it does give."; svg.appendChild(note);
@@ -1376,23 +1406,25 @@ function drawTimeline(r, v, res) {
     svg.onclick = e => playDetail(fx(e) * v.dur);
     return;
   }
+  $("tlLegend").hidden = false;
   const p = r.pts, maxW = Math.max(1, ...p.map(x => x[1])), X = x => L + x * W, Y = w => B - (w / maxW) * (B - T);
   [0, .25, .5, .75, 1].forEach(f => { const y = Y(f * maxW); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255,.08)" })); const t = sv("text", { x: L - 8, y: y + 4, "text-anchor": "end" }); t.textContent = Math.round(f * maxW * 100) + "%"; svg.appendChild(t); });
   const d = p.map((q2, i) => (i ? "L" : "M") + X(q2[0]).toFixed(1) + " " + Y(q2[1]).toFixed(1)).join(" ");
-  svg.appendChild(sv("path", { d: d + ` L${X(p[p.length - 1][0])} ${B} L${X(p[0][0])} ${B} Z`, fill: "rgba(255,46,136,.10)" }));
+  svg.appendChild(sv("path", { d: d + ` L${X(p[p.length - 1][0])} ${B} L${X(p[0][0])} ${B} Z`, fill: "rgba(62,166,255,.10)" }));
   res.segs.forEach(sg => svg.appendChild(sv("line", { x1: X(p[sg.i - 1][0]), y1: Y(p[sg.i - 1][1]), x2: X(p[sg.i][0]), y2: Y(p[sg.i][1]), stroke: sg.col, "stroke-width": 4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })));
   res.segs.forEach(sg => svg.appendChild(sv("rect", { x: X(p[sg.i - 1][0]), y: B + 14, width: Math.max(1, X(p[sg.i][0]) - X(p[sg.i - 1][0]) + .6), height: 16, fill: sg.col })));
   const ht = sv("text", { x: L - 8, y: B + 27, "text-anchor": "end" }); ht.textContent = "swipes"; svg.appendChild(ht);
-  const used = [];
+  const used = [], lg = sv("g", {});
   res.moments.forEach((m, i) => {
     const x = X(p[m.i + 1][0]);
-    svg.appendChild(sv("line", { x1: x, x2: x, y1: T - 8, y2: B + 30, stroke: "var(--accent)", "stroke-width": 2.5, "stroke-dasharray": "6 5", "vector-effect": "non-scaling-stroke" }));
+    svg.appendChild(sv("line", { x1: x, x2: x, y1: T - 8, y2: B + 30, stroke: "#ff4e45", "stroke-width": 2.5, "stroke-dasharray": "6 5", "vector-effect": "non-scaling-stroke" }));
     const lab = "-" + Math.round(m.lost * 100) + "% at " + secs(m.x * v.dur), w = lab.length * 8.6 + 14, bx = Math.min(Rr - w, Math.max(L, x - w / 2));
     let row = 0; while (used.some(u => u.row === row && bx < u.x2 + 6 && bx + w > u.x1 - 6)) row++;   // stack labels that would overlap
     used.push({ x1: bx, x2: bx + w, row });
-    svg.appendChild(sv("rect", { x: bx, y: row === 0 ? 2 : row === 1 ? T - 4 : T + 20, width: w, height: 22, rx: 4, fill: "var(--accent)", opacity: row ? .92 : 1 }));
-    const t = sv("text", { x: bx + w / 2, y: (row === 0 ? 2 : row === 1 ? T - 4 : T + 20) + 16, "text-anchor": "middle", class: "lbl" }); t.textContent = lab; svg.appendChild(t);
+    lg.appendChild(sv("rect", { x: bx, y: row === 0 ? 2 : row === 1 ? T - 4 : T + 20, width: w, height: 22, rx: 6, fill: "#ff4e45" }));
+    const t = sv("text", { x: bx + w / 2, y: (row === 0 ? 2 : row === 1 ? T - 4 : T + 20) + 16, "text-anchor": "middle", class: "lbl" }); t.textContent = lab; lg.appendChild(t);
   });
+  svg.appendChild(lg);
   for (let k = 0; k <= 6; k++) { const f = k / 6, t = sv("text", { x: X(f), y: 232, "text-anchor": k === 0 ? "start" : k === 6 ? "end" : "middle" }); t.textContent = secs(f * v.dur); svg.appendChild(t); }
   const h = sv("line", { class: "playhead", y1: T - 8, y2: B + 30, stroke: "var(--warn)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = L; h.dataset.w = W; h.style.display = "none"; svg.appendChild(h);
   const tip = $("dTlTip");
@@ -1632,7 +1664,7 @@ function anChart() {
   document.querySelectorAll("[data-ar]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ar === anRange));
   drawChart("anChart", "anChartSum", "anChartTip", anK, anRange, "anChartNote");
 }
-let rsT = null; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { chart(true); anChart(); drawVChart(); }, 150); });
+let rsT = null; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { chart(true); anChart(); drawVChart(); if (page === "video" && openId) { const v = videos.find(x => x.id === openId), r = ret[openId]; if (v) drawTimeline(r, v, r ? analyse(r) : null); } }, 150); });
 document.querySelectorAll("[data-ar]").forEach(b => b.addEventListener("click", () => { anRange = b.dataset.ar; store.set("oreokStudio.anRange", anRange); anChart(); }));
 
 $("updBtn").addEventListener("click", async () => {
