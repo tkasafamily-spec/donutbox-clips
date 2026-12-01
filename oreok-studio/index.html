@@ -530,12 +530,19 @@ textarea{background:#121212;border:1px solid #3a3a3a;color:#fff;border-radius:10
         <div class="aibig">✨</div>
         <h2 id="aiState">Claude chat is open in its own window</h2>
         <ol class="steps">
-          <li>Go to the <b>oreok AI</b> window (it opened on the right).</li>
+          <li>Go to the <b>oreok Coach</b> window (it opened on the right).</li>
           <li>Press <b>Ctrl + V</b> in it. That loads your latest stats (this app copied them for you).</li>
           <li>Ask anything: scripts, reviews, ideas, how to hit 1K.</li>
         </ol>
         <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn primary big2" id="aiOpen" type="button">✨ Open Claude chat</button><button class="btn big2" id="aiRecopy" type="button">📋 Copy my stats again</button></div>
+        <div class="note" id="aiNote0" hidden></div>
         <div class="note" id="aiNote">It runs on your normal Claude account (the one you use on claude.ai), so there's no key and nothing extra to pay. The first time, Claude asks you to press Allow.</div>
+      </section>
+      <section class="card ailaunch">
+        <div class="aibig">🍼</div>
+        <h2>oreok AI: your own baby AI</h2>
+        <div class="note" style="font-size:15px">A tiny brain you raise yourself. It starts knowing nothing, and learns from what you teach it (or what Claude teaches it). It grows from a baby into a grown-up AI the more it learns.</div>
+        <button class="btn primary big2" id="babyOpen" type="button">🍼 Open oreok AI</button>
       </section>
     </section>
 
@@ -1720,6 +1727,7 @@ function openClaude(ask, showTxt) {
   if (page !== "ai") { if (!SUBP.includes(page)) subFrom = page; show("ai"); }
 }
 $("aiOpen").addEventListener("click", () => openClaude());
+$("babyOpen").addEventListener("click", () => { const w = window.open("https://claude.ai/artifact/4LrUGgWXbeA5gCPYkGm9vD", "oreokBaby", "popup=yes,width=1180,height=" + Math.max(640, (screen.availHeight || 900) - 80) + ",left=40,top=20"); if (!w) window.open("https://claude.ai/artifact/4LrUGgWXbeA5gCPYkGm9vD", "_blank"); });
 $("aiRecopy").addEventListener("click", () => { const ok = copySync("OREOK-STATS v1 " + JSON.stringify({ t: Date.now(), title: channel ? channel.title : "", subs: channel ? channel.subs : null, context: aiData() })); $("aiRecopy").textContent = ok ? "✓ Copied, press Ctrl+V in the chat" : "Couldn't copy"; setTimeout(() => $("aiRecopy").textContent = "📋 Copy my stats again", 2500); });
 // review one upload straight from its page
 function reviewPrompt(id) {
