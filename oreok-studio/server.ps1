@@ -12,6 +12,8 @@ $DefaultCid = '626735278641-0445ep07402fmrhbet4pdvcojqqt4hls.apps.googleusercont
 $Scopes = 'https://www.googleapis.com/auth/youtube.readonly https://www.googleapis.com/auth/yt-analytics.readonly'
 $Redirect = "http://127.0.0.1:$Port/callback"
 $UpdateBase = 'https://raw.githubusercontent.com/tkasafamily-spec/donutbox-clips/HEAD/oreok-studio/'
+$ApiBase = 'https://api.github.com/repos/tkasafamily-spec/donutbox-clips/contents/oreok-studio/'
+$script:LastUpd = [datetime]::MinValue
 $UpdateFiles = @('index.html', 'server.ps1', 'oreok Studio.vbs', 'install.ps1', 'icon.ico')
 function Get-Version { try { return [int](Get-Content (Join-Path $Dir 'version.txt') -Raw).Trim() } catch { return 0 } }
 $script:Version = Get-Version
@@ -63,21 +65,29 @@ function SendHtml($s, $code, $html) { Send $s $code 'text/html; charset=utf-8' (
 function Page($title, $msg) { "<html><head><meta charset='utf-8'><meta http-equiv='refresh' content='2;url=/'></head><body style='font-family:Segoe UI,sans-serif;background:#0f0f12;color:#f1f1f4;text-align:center;padding-top:110px'><h1>$title</h1><p style='font-size:18px;color:#b3b3c2'>$msg</p></body></html>" }
 
 # ---- auto-update: new versions are published to GitHub; the app swaps them in by itself ----
+# Download one update file. GitHub's API is always fresh (raw.githubusercontent can be ~5 min stale), raw is the backup.
+function Get-Remote($name, $out) {
+  $enc = [Uri]::EscapeDataString($name)
+  try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -UserAgent 'oreok-studio' -Headers @{ 'Accept' = 'application/vnd.github.raw' } -Uri ($ApiBase + $enc) -OutFile $out; return }
+  catch { Log "api download failed ($name): $($_.Exception.Message)" }
+  Invoke-WebRequest -UseBasicParsing -TimeoutSec 20 -Uri ($UpdateBase + $enc + '?t=' + [DateTime]::UtcNow.Ticks) -OutFile $out
+}
 function Check-Update {
-  try {
-    $m = Invoke-RestMethod -UseBasicParsing -TimeoutSec 15 -Uri ($UpdateBase + 'manifest.json?t=' + [DateTime]::UtcNow.Ticks)
-  } catch { $script:UpdMsg = 'Could not check for updates'; return $false }
-  $cur = Get-Version
-  if (-not $m.version -or [int]$m.version -le $cur) { $script:UpdMsg = "Up to date (version $cur)"; return $false }
+  $script:LastUpd = Get-Date
   $tmp = Join-Path $DataDir 'update'; New-Item -ItemType Directory -Force -Path $tmp | Out-Null
+  $mf = Join-Path $tmp 'manifest.json'
+  try { Get-Remote 'manifest.json' $mf; $m = Get-Content $mf -Raw | ConvertFrom-Json }
+  catch { $script:UpdMsg = 'Could not check for updates (no internet?)'; Log "update check failed: $($_.Exception.Message)"; return $false }
+  $cur = Get-Version
+  if (-not $m.version -or [int]$m.version -le $cur) { $script:UpdMsg = "Up to date (version $cur, checked $((Get-Date).ToString('h:mm tt')))"; return $false }
   $restart = $false; $changed = @()
   foreach ($f in $UpdateFiles) {
     $want = [string]$m.files.$f; if (-not $want) { continue }
     $dst = Join-Path $Dir $f
     if ((Test-Path $dst) -and ((Get-FileHash $dst -Algorithm SHA256).Hash -eq $want.ToUpper())) { continue }
     $out = Join-Path $tmp $f
-    try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 30 -Uri ($UpdateBase + [Uri]::EscapeDataString($f)) -OutFile $out } catch { $script:UpdMsg = "Update download failed ($f)"; Log $script:UpdMsg; return $false }
-    if ((Get-FileHash $out -Algorithm SHA256).Hash -ne $want.ToUpper()) { $script:UpdMsg = "Update check failed ($f)"; Log $script:UpdMsg; return $false }
+    try { Get-Remote $f $out } catch { $script:UpdMsg = "Update download failed ($f)"; Log $script:UpdMsg; return $false }
+    if ((Get-FileHash $out -Algorithm SHA256).Hash -ne $want.ToUpper()) { $script:UpdMsg = "Update check failed ($f), will try again"; Log $script:UpdMsg; return $false }
     $changed += $f
   }
   foreach ($f in $changed) { Copy-Item (Join-Path $tmp $f) (Join-Path $Dir $f) -Force; if ($f -ne 'index.html' -and $f -ne 'icon.ico') { $restart = $true } }
@@ -129,7 +139,11 @@ function Handle($client) {
       Save-Cfg; SendJson $s 200 @{ ok = $true }; return
     }
     '/api/quit' { SendJson $s 200 @{ ok = $true }; $script:Restart = $true; return }   # installer asks an old copy to stop
-    '/api/update' { $u = Check-Update; SendJson $s 200 @{ updated = $u; message = $script:UpdMsg; version = (Get-Version) }; return }
+    '/api/update' {
+      # the button forces a check; the app also asks when its window comes back into view (at most every 3 min)
+      if ($qs['auto'] -eq '1' -and ((Get-Date) - $script:LastUpd).TotalMinutes -lt 3) { SendJson $s 200 @{ updated = $false; message = $script:UpdMsg; version = (Get-Version) }; return }
+      $u = Check-Update; SendJson $s 200 @{ updated = $u; message = $script:UpdMsg; version = (Get-Version) }; return
+    }
     '/api/signout' { $script:cfg.refreshToken = ''; $script:Access = ''; Save-Cfg; SendJson $s 200 @{ ok = $true }; return }
     '/api/token' {
       if (-not $script:cfg.refreshToken) { SendJson $s 401 @{ error = 'Not signed in yet' }; return }

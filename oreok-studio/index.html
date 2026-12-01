@@ -1099,7 +1099,7 @@ function renderAnKpis() {
 
 $("updBtn").addEventListener("click", async () => {
   $("updMsg").textContent = "Checking for updates…";
-  try { const r = (await local("/api/update", { method: "POST" })).json || {}; $("updMsg").textContent = r.message || "Done"; if (r.updated) setTimeout(() => location.reload(), 3500); }
+  try { const r = (await local("/api/update", { method: "POST" })).json || {}; $("updMsg").textContent = "Version " + (r.version || "?") + " · " + (r.message || "Done"); if (r.updated) { $("updMsg").textContent += " · reloading…"; setTimeout(() => location.reload(), 3500); } }
   catch (e) { $("updMsg").textContent = "Couldn't check for updates right now."; }
 });
 // ---------------- connection check ----------------
@@ -1158,7 +1158,7 @@ let appVersion = null;
 async function versionCheck() {
   try {
     const st = (await local("/api/status")).json || {};
-    if (st.update) $("updMsg").textContent = st.update;
+    showVer(st);
     if (appVersion == null) appVersion = st.version;
     else if (st.version !== appVersion) {
       const busyUser = $("drawer").classList.contains("open") || ["INPUT", "TEXTAREA"].includes(document.activeElement && document.activeElement.tagName);
@@ -1167,6 +1167,11 @@ async function versionCheck() {
   } catch (e) {}
 }
 setInterval(versionCheck, 60e3);
+function showVer(st) { if (!st) return; $("updMsg").textContent = "Version " + (st.version || "?") + (st.update ? " · " + st.update : "") + ". The app updates itself."; }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  local("/api/update?auto=1", { method: "POST" }).then(r => { const j = r.json || {}; if (j.updated) setTimeout(() => location.reload(), 3500); else versionCheck(); }).catch(() => {});
+});
 
 // ---------------- app icon ----------------
 function drawIcon() {
@@ -1187,7 +1192,7 @@ function drawIcon() {
   alertLabel(); show(page);
   let st;
   try { st = (await local("/api/status")).json; } catch (e) { status("Helper not running", "err"); showSetup("Open oreok Studio from the desktop icon so its helper starts."); return; }
-  lastStatus = st || {}; appVersion = lastStatus.version; if (lastStatus.update) $("updMsg").textContent = lastStatus.update;
+  lastStatus = st || {}; appVersion = lastStatus.version; showVer(lastStatus);
   const err = new URLSearchParams(location.search).get("err");
   if (err) history.replaceState(null, "", "/");
   if (st && st.signedIn && !err) { go(); return; }
