@@ -231,6 +231,7 @@ body{background:#000;font-weight:500}
 .tlwrap .tip{top:-6px}
 .moment{cursor:pointer;text-align:left;font:inherit;color:inherit;width:100%}
 .moment:hover{border-color:var(--warn)}
+.fresh{background:rgba(255,176,58,.10);border:1px solid rgba(255,176,58,.4);border-radius:12px;padding:12px 14px;font-size:14.5px;font-weight:600;line-height:1.45}
 .thumb.wide{aspect-ratio:16/9}
 .big.wide{aspect-ratio:16/9}
 .dgrid:has(.big.wide){grid-template-columns:minmax(300px,520px) 1fr}
@@ -560,6 +561,7 @@ async function loadPerVideo(today) {
     try { const r = table(await anTry({ ids: "channel==MINE", startDate: "2020-01-01", endDate: today, filters: "video==" + id }))[0]; if (r && r.views != null) { r.video = id; out[id] = r; } }
     catch (e) { if (e.auth) throw e; lastErr = lastErr || e; }
   });
+  Object.keys(out).forEach(id => { const r = out[id]; if (!(r.views > 0) && !(r.estimatedMinutesWatched > 0) && !(r.averageViewDuration > 0)) delete out[id]; });
   if (!Object.keys(out).length && lastErr) throw lastErr;
   if (lastErr) anErr = lastErr.message;
   return out;
@@ -805,9 +807,9 @@ function updateCard(c, v, hotMax) {
   let ft;
   if (c.res && c.res.moments[0]) ft = "Most swipe off at " + secs(c.res.moments[0].x * v.dur);
   else if (sch) ft = "";
-  else { const qm = quickMarks(v, a); ft = qm.length ? qm.map(m => m.kind === "swipe" ? Math.round(m.pctv * 100) + "% swiped away" : m.label.replace("avg viewer left at", "avg left at")).join(" · ") : an[v.id] ? "" : "Stats come 1–2 days after posting"; }
+  else { const qm = quickMarks(v, a); ft = qm.length ? qm.map(m => m.kind === "swipe" ? Math.round(m.pctv * 100) + "% swiped away" : m.label.replace("avg viewer left at", "avg left at")).join(" · ") : an[v.id] ? "" : "⏳ Swipe lines come 1–2 days after posting"; }
   if (!c.res && !sch) { const qk = (a.engagedViews || "") + ":" + (a.averageViewDuration || ""); if (c.qk !== qk) { c.qk = qk; const qm = quickMarks(v, a); if (qm.length) drawQuick(c.svg, v, qm); } }
-  if (c.foot.textContent !== ft) { c.foot.textContent = ft; c.foot.className = ft && !/^Stats come/.test(ft) ? "swipe" : "note"; }
+  if (c.foot.textContent !== ft) { c.foot.textContent = ft; c.foot.className = ft && !/^⏳/.test(ft) ? "swipe" : "note"; }
 }
 let planSig = "";
 function renderPlan() {
@@ -853,25 +855,32 @@ function openDetail(id) {
   };
   svg.onpointerleave = () => tip.style.display = "none";
   const S = $("dStats"); S.textContent = "";
+  const hrsUp = Math.max(1 / 60, (Date.now() - new Date(v.publishAt && new Date(v.publishAt) < new Date() ? v.publishAt : v.published).getTime()) / 3600e3), fresh = !an[id];
   const stat = (lab, val, sm) => { const d = el("div", "stat"); d.appendChild(el("span", "", lab)); d.appendChild(el("b", "", val)); if (sm) d.appendChild(el("small", "", sm)); S.appendChild(d); };
   stat("Views (live)", fmt(v.views), hourGain(id) != null ? "+" + fmt(hourGain(id)) + " in the last hour" : "");
   const vt = typeOf(v), avgOfType = k => { const xs = videos.filter(o => typeOf(o) === vt && an[o.id] && an[o.id][k] != null).map(o => an[o.id][k]); return xs.length ? xs.reduce((s2, x) => s2 + x, 0) / xs.length : null; };
   const cmp = (val, avg, unit) => val == null || avg == null ? "" : (val >= avg ? "▲ " : "▼ ") + "your avg " + (unit === "s" ? dur(avg) : Math.round(avg) + unit);
-  stat("Avg watched", a.averageViewPercentage != null ? Math.round(a.averageViewPercentage) + "%" : "—", cmp(a.averageViewPercentage, avgOfType("averageViewPercentage"), "%") || "over 100% means people rewatch");
-  stat("Avg watch time", dur(a.averageViewDuration), "of " + dur(v.dur) + (cmp(a.averageViewDuration, avgOfType("averageViewDuration"), "s") ? " · " + cmp(a.averageViewDuration, avgOfType("averageViewDuration"), "s") : ""));
-  stat("Stayed to watch", a.engagedViews != null && a.views ? pct(a.engagedViews / a.views) : "—", "the rest swiped away early");
-  stat("Watch time", a.estimatedMinutesWatched != null ? fmt(Math.round(a.estimatedMinutesWatched)) + " min" : "—");
+  if (fresh) {
+    stat("Views per hour", fmt(Math.round(v.views / hrsUp)), "average since it went up " + (hrsUp < 48 ? Math.round(hrsUp) + "h" : Math.round(hrsUp / 24) + "d") + " ago");
+    const likeRates = videos.filter(o => typeOf(o) === typeOf(v) && o.views > 100 && o.id !== id).map(o => o.likes / o.views), avgLike = likeRates.length ? likeRates.reduce((x, y) => x + y, 0) / likeRates.length : null;
+    stat("Like rate", v.views ? pct(v.likes / v.views, 1) : "—", avgLike != null && v.views ? (v.likes / v.views >= avgLike ? "▲ " : "▼ ") + "your avg " + pct(avgLike, 1) : "likes ÷ views");
+    stat("Comments", fmt(v.comments), "live from YouTube");
+  }
+  if (!fresh) stat("Avg watched", a.averageViewPercentage != null ? Math.round(a.averageViewPercentage) + "%" : "—", cmp(a.averageViewPercentage, avgOfType("averageViewPercentage"), "%") || "over 100% means people rewatch");
+  if (!fresh) stat("Avg watch time", dur(a.averageViewDuration), "of " + dur(v.dur) + (cmp(a.averageViewDuration, avgOfType("averageViewDuration"), "s") ? " · " + cmp(a.averageViewDuration, avgOfType("averageViewDuration"), "s") : ""));
+  if (!fresh && a.engagedViews > 0) stat("Stayed to watch", pct(a.engagedViews / a.views), "the rest swiped away early");
+  if (!fresh) stat("Watch time", a.estimatedMinutesWatched != null ? fmt(Math.round(a.estimatedMinutesWatched)) + " min" : "—");
   const hookAt = vt === "short" ? 3 : 30;
   if (r && r.pts.length) stat("Still watching at " + hookAt + "s", Math.round(at(r, hookAt / Math.max(1, v.dur))[1] * 100) + "%", "your hook");
-  else stat("Got past the start", a.engagedViews != null && a.views ? pct(a.engagedViews / a.views) : "—", "your hook (didn't swipe straight away)");
+  else if (!fresh && a.engagedViews > 0) stat("Got past the start", pct(a.engagedViews / a.views), "your hook (didn't swipe straight away)");
   stat("Likes", fmt(v.likes), v.views ? pct(v.likes / v.views, 1) + " of viewers" : "");
-  stat("Subs gained", a.subscribersGained != null ? "+" + fmt(a.subscribersGained) : "—", a.subscribersGained != null && a.views ? (a.subscribersGained / a.views * 1000).toFixed(1) + " per 1K views" : "");
-  stat("Shares · comments", fmt(a.shares) + " · " + fmt(v.comments));
+  if (!fresh) stat("Subs gained", a.subscribersGained != null ? "+" + fmt(a.subscribersGained) : "—", a.subscribersGained != null && a.views ? (a.subscribersGained / a.views * 1000).toFixed(1) + " per 1K views" : "");
+  if (!fresh) stat("Shares · comments", fmt(a.shares) + " · " + fmt(v.comments));
   if (res && res.relAvg != null) stat(vt === "short" ? "Vs similar Shorts" : "Vs similar videos", res.relAvg >= 0.6 ? "Above avg" : res.relAvg >= 0.4 ? "Average" : "Below avg", "YouTube's own comparison");
   const M = $("dMoments"); M.textContent = "";
   if (res && res.moments.length) res.moments.forEach(m => { const d = el("button", "moment"); d.type = "button"; d.appendChild(el("b", "", secs(m.x * v.dur))); d.appendChild(el("span", "", Math.round(m.lost * 100) + "% of viewers swiped away between " + secs(m.x * v.dur) + " and " + secs(m.x2 * v.dur) + " · ▶ play this bit")); d.addEventListener("click", () => playDetail(Math.max(0, m.x * v.dur - 2))); M.appendChild(d); });
   else if (qm.length) qm.forEach(m => { const d = el("button", "moment"); d.type = "button"; const b0 = el("b", "", secs(m.t)); b0.style.color = m.kind === "swipe" ? "var(--accent)" : "var(--good)"; d.appendChild(b0); d.appendChild(el("span", "", m.long + " · ▶ play from here")); d.addEventListener("click", () => playDetail(Math.max(0, m.t - 2))); M.appendChild(d); });
-  else M.appendChild(el("div", "note", r && r.pts.length ? "No big swipe-off spots. People leave slowly and evenly." : !an[id] ? "YouTube hasn't got stats for this one yet. New uploads take about 1–2 days to show up in YouTube Analytics" + (anErr ? " (error: " + anErr + ")" : "") + "." : "Loading…"));
+  else M.appendChild(el("div", "fresh", r && r.pts.length ? "No big swipe-off spots. People leave slowly and evenly." : fresh ? "⏳ This one is new. YouTube takes about 1–2 days to work out watch time and swipes for a new upload (Studio is the same), so the swipe lines appear here by themselves once YouTube has them. Live views, likes and comments are shown now." + (anErr ? " (YouTube said: " + anErr + ")" : "") : "YouTube didn't send swipe numbers for this one."));
   $("dNote").textContent = res ? "Dashed lines show where people swipe away. Hover to see how many are still watching at each second, or press Play to watch with the lines." : qm.length ? "Pink line = people who swiped straight away. Teal line = where the average viewer stopped watching. Press Play to watch with the lines. For YouTube's full second-by-second graph, use Open swipe graph in Studio." : "";
   $("dStudioRet").href = "https://studio.youtube.com/video/" + id + "/analytics/tab-engagement/period-default";
   $("dStudio").href = "https://studio.youtube.com/video/" + id + "/analytics/tab-overview/period-default";
@@ -922,8 +931,8 @@ $("dPlay").addEventListener("click", () => playDetail());
 // how many swiped away straight away (stayed to watch) and how long the average viewer watched.
 function quickMarks(v, a) {
   const out = [], d = Math.max(1, v.dur || 1);
-  if (a && a.engagedViews != null && a.views) { const sw = Math.max(0, 1 - a.engagedViews / a.views); out.push({ f: Math.min(3 / d, .12), t: Math.min(3, d), kind: "swipe", pctv: sw, label: Math.round(sw * 100) + "% swiped away", long: Math.round(sw * 100) + "% of viewers swiped away in the first few seconds" }); }
-  if (a && a.averageViewDuration != null) {
+  if (a && a.engagedViews > 0 && a.views > 0) { const sw = Math.max(0, 1 - a.engagedViews / a.views); out.push({ f: Math.min(3 / d, .12), t: Math.min(3, d), kind: "swipe", pctv: sw, label: Math.round(sw * 100) + "% swiped away", long: Math.round(sw * 100) + "% of viewers swiped away in the first few seconds" }); }
+  if (a && a.averageViewDuration > 0) {
     const f = Math.min(1, a.averageViewDuration / d), loop = (a.averageViewPercentage || 0) >= 100;
     out.push({ f: loop ? 1 : f, t: Math.min(a.averageViewDuration, d), kind: "avg", label: loop ? "watched to the end + rewatched" : "avg viewer left at " + secs(a.averageViewDuration), long: loop ? "The average viewer watched all of it and rewatched (" + Math.round(a.averageViewPercentage) + "% watched)" : "The average viewer stopped watching at " + secs(a.averageViewDuration) + " (" + Math.round(a.averageViewPercentage || f * 100) + "% of the Short)" });
   }
@@ -964,7 +973,7 @@ function drawTimeline(r, v, res) {
   const L = 56, Rr = 985, T = 34, B = 170, W = Rr - L;
   if (!r || !res) {
     const marks = quickMarks(v, an[v.id]);
-    if (!marks.length) { const t = sv("text", { x: 500, y: 110, "text-anchor": "middle" }); t.textContent = r ? "No swipe data from YouTube for this one yet (new uploads take 1–2 days)." : "Loading…"; svg.appendChild(t); return; }
+    if (!marks.length) { const t = sv("text", { x: 500, y: 110, "text-anchor": "middle" }); t.textContent = "⏳ Swipe lines appear here 1–2 days after posting, once YouTube has worked them out."; svg.appendChild(t); return; }
     const X = f => L + f * W, avg = marks.find(m => m.kind === "avg"), sw = marks.find(m => m.kind === "swipe");
     svg.appendChild(sv("rect", { x: L, y: 120, width: W, height: 26, rx: 13, fill: "rgba(255,255,255,.08)" }));
     if (avg) svg.appendChild(sv("rect", { x: L, y: 120, width: Math.max(4, avg.f * W), height: 26, rx: 13, fill: "rgba(46,230,197,.35)" }));
@@ -1207,7 +1216,7 @@ function renderBoard(force) {
     const tdt = el("td", "btitle"); tdt.appendChild(el("b", "", r.v.title)); tdt.appendChild(el("span", "note", new Date(r.v.publishAt || r.v.published).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) + " · " + secs(r.v.dur))); tr.appendChild(tdt);
     const tp = el("td"); tp.appendChild(el("span", "tchip t-" + typeOf(r.v), TYPE_NAME[typeOf(r.v)])); tr.appendChild(tp);
     const vc = el("td", "mono", fmt(r.v.views)); boardViews.set(r.v.id, vc); tr.appendChild(vc);
-    tr.appendChild(el("td", "mono", r.watched != null ? Math.round(r.watched) + "%" : "—"));
+    tr.appendChild(el("td", "mono", r.watched != null ? Math.round(r.watched) + "%" : an[r.v.id] ? "—" : "⏳"));
     tr.appendChild(el("td", "mono", r.a.averageViewDuration != null ? secs(r.a.averageViewDuration) : "—"));
     tr.appendChild(el("td", "mono", r.stay != null ? pct(r.stay) : "—"));
     tr.appendChild(el("td", "mono", r.a.subscribersGained != null ? "+" + fmt(r.a.subscribersGained) : "—"));
