@@ -310,6 +310,13 @@ input,select{background:#121212;border:1px solid #3a3a3a}
 .since{background:#212121;border:0}
 .bar{background:#333}
 .chartwrap .tip{background:#3a3a3a;border:0}
+/* no blinking text cursor when you click things (Edge shows one if "caret browsing" / F7 is on) */
+body{caret-color:transparent}
+input,textarea,[contenteditable]{caret-color:auto;user-select:text}
+button,.btn,.tab,.kpi,.nav,.lrow,.mcard,.short,.moment,.tipr,.chartwrap,.big,.tlwrap,.top,.vhead,.legend,th{user-select:none;-webkit-user-select:none}
+button,.kpi[data-k],.kpi[data-ak],.lrow,.mcard,.short,.moment{cursor:pointer}
+button:focus:not(:focus-visible),.kpi:focus:not(:focus-visible){outline:none}
+img{-webkit-user-drag:none;user-select:none}
 /* tips */
 .tips{display:grid;gap:8px}
 .tipr{display:flex;gap:12px;align-items:flex-start;background:#2a2a2a;border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;line-height:1.4}
