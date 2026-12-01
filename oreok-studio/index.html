@@ -325,6 +325,45 @@ img{-webkit-user-drag:none;user-select:none}
 .note{color:#bdbdbd}
 .goal .note .gline{display:block;margin-top:3px;font-weight:700}
 .goal .note .gline.ok{color:#3ddc84} .goal .note .gline.no{color:#ffb84d}
+/* full-screen metric / goals / AI pages */
+.mhead{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mhead h1{font-family:var(--display);font-size:34px;font-weight:900;margin:0}
+.mhead .sub{color:var(--mute);font-weight:600}
+.mtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.mtab{background:#212121;border:0;border-radius:16px;padding:16px 18px;color:#fff;text-align:left;display:grid;gap:4px;cursor:pointer;font:inherit;box-shadow:inset 0 -3px 0 transparent}
+.mtab:hover{background:#2a2a2a}
+.mtab[aria-pressed="true"]{background:#2a2a2a;box-shadow:inset 0 -4px 0 #3ea6ff}
+.mtab .ml{font-size:14px;font-weight:800;color:#cfcfcf;text-transform:uppercase;letter-spacing:.05em}
+.mtab .mv{font-size:34px;font-weight:900;line-height:1.1}
+.mtab .mc{font-size:13.5px;font-weight:800;color:#bdbdbd} .mtab .mc.up{color:#3ddc84} .mtab .mc.down{color:#ff6b6b}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.chart.tall{height:min(52vh,460px);min-height:280px}
+.mstats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.mstat{background:#212121;border-radius:14px;padding:14px 16px;display:grid;gap:4px}
+.mstat span{font-size:13px;font-weight:800;color:#bdbdbd;text-transform:uppercase;letter-spacing:.04em}
+.mstat b{font-size:24px;font-weight:900}
+.mstat i{font-style:normal;font-size:13px;color:#bdbdbd;font-weight:700}
+.splitrow{display:grid;grid-template-columns:80px 1fr 150px;gap:12px;align-items:center;padding:8px 0;font-weight:800}
+.splitrow>span:last-child{text-align:right}
+.splitrow .sb{height:12px;background:#333;border-radius:99px;overflow:hidden} .splitrow .sb i{display:block;height:100%;background:#3ea6ff;border-radius:99px}
+.lrow .lbar{display:block;height:4px;background:#3ea6ff;border-radius:99px;margin-top:5px;opacity:.8}
+.gmini{height:8px;background:#333;border-radius:99px;overflow:hidden;margin:8px 0 4px}.gmini i{display:block;height:100%;background:#fff;border-radius:99px;transition:width .6s}
+.kpi.ai .val{font-size:30px}
+.kpi[data-go]{cursor:pointer}.kpi[data-go]:hover{background:#262626}
+.goalcard .goal{margin-bottom:14px}
+#gChart text{font:700 12.5px var(--body);fill:#bdbdbd}
+.aibox{display:grid;gap:10px;align-content:start}
+.aibox .al{font-weight:800;font-size:14px;color:#cfcfcf}
+textarea{background:#121212;border:1px solid #3a3a3a;color:#fff;border-radius:10px;padding:10px 12px;font:600 15px var(--body);resize:vertical;width:100%}
+#aiSave,#aiClear{white-space:nowrap;flex:none}
+.btn.big2{padding:12px 18px;font-size:15.5px;font-weight:800;justify-self:start}
+.aiout{font-size:15.5px;line-height:1.55;font-weight:500;display:grid;gap:6px}
+.aiout h3{font-size:18px;font-weight:900;margin:10px 0 2px}
+.aiout li{margin-left:20px}
+.aiout b{font-weight:800}
+.aiout .cur::after{content:"▍";animation:blink 1s steps(2) infinite;color:#3ea6ff}
+@keyframes blink{50%{opacity:0}}
+@media (max-width:860px){.mtabs{grid-template-columns:1fr}.mstats{grid-template-columns:1fr 1fr}}
 /* chart extras */
 .chart .typ{font:700 11px var(--body);fill:#9a9a9a;letter-spacing:.04em;text-transform:uppercase}
 .chartwrap.loading::after{content:"";position:absolute;inset:14px 12px 34px 52px;border-radius:10px;background:linear-gradient(90deg,#262626 25%,#303030 50%,#262626 75%);background-size:200% 100%;animation:shim 1.2s infinite linear}
@@ -402,11 +441,13 @@ img{-webkit-user-drag:none;user-select:none}
       <section class="kpis" aria-label="Live channel numbers">
     <div class="kpi" data-k="subs" tabindex="0" role="button"><div class="lab">Subscribers</div><div class="val" id="kSubs">—</div><svg class="spark" id="sp_subs" viewBox="0 0 120 30" preserveAspectRatio="none"></svg><div class="delta" id="dSubs">Waiting for YouTube</div></div>
     <div class="kpi" data-k="views" tabindex="0" role="button"><div class="lab">Total views</div><div class="val" id="kViews">—</div><svg class="spark" id="sp_views" viewBox="0 0 120 30" preserveAspectRatio="none"></svg><div class="delta" id="dViews">Waiting for YouTube</div></div>
-    <div class="kpi" data-k="vph" tabindex="0" role="button"><div class="lab">Views per hour</div><div class="val" id="kVph">—</div><div class="delta" id="dVph">Needs about 10 minutes open</div></div>
-    <div class="kpi" data-k="week" tabindex="0" role="button"><div class="lab">Views this week</div><div class="val" id="kWeek">—</div><div class="delta" id="dWeek">vs the week before</div></div>
-    <div class="kpi" data-k="watch" tabindex="0" role="button"><div class="lab">Watch time (28 days)</div><div class="val" id="kWatch">—</div><svg class="spark" id="sp_watch" viewBox="0 0 120 30" preserveAspectRatio="none"></svg><div class="delta" id="dWatch">Hours watched</div></div>
+    <div class="kpi" data-k="vph" hidden><div class="lab">Views per hour</div><div class="val" id="kVph">—</div><div class="delta" id="dVph">Needs about 10 minutes open</div></div>
+    <div class="kpi" data-k="week" hidden><div class="lab">Views this week</div><div class="val" id="kWeek">—</div><div class="delta" id="dWeek">vs the week before</div></div>
+    <div class="kpi" data-k="watch" tabindex="0" role="button"><div class="lab">Watch hours (28 days)</div><div class="val" id="kWatch">—</div><svg class="spark" id="sp_watch" viewBox="0 0 120 30" preserveAspectRatio="none"></svg><div class="delta" id="dWatch">Hours watched</div></div>
+    <div class="kpi" data-go="goals" tabindex="0" role="button"><div class="lab">Goals</div><div class="val" id="kGoal">—</div><div class="gmini"><i id="kGoalBar" style="width:0"></i></div><div class="delta" id="dGoal">1K by the end of the year</div></div>
+    <div class="kpi ai" data-go="ai" tabindex="0" role="button"><div class="lab">AI helper</div><div class="val">✨ AI</div><div class="delta">Writes scripts · reviews your uploads</div></div>
   </section>
-      <div class="grid2">
+      <div>
     <section class="card">
       <h2><span id="chartTitle">Views</span> <span class="tabs" role="group" aria-label="Time range" id="rangeTabs">
         <button class="tab" data-r="live" aria-pressed="false">Realtime</button>
@@ -418,12 +459,7 @@ img{-webkit-user-drag:none;user-select:none}
       <div class="chartwrap"><svg class="chart" id="chart" viewBox="0 0 600 240" preserveAspectRatio="none" role="img" aria-label="Chart"></svg><div class="tip" id="chartTip"></div></div>
       <div class="note" id="chartNote"></div>
     </section>
-    <section class="card">
-      <h2>Goals</h2>
-      <div class="goal"><div class="gr"><span>500 subscribers</span><b id="g500">—</b></div><div class="bar"><i id="b500" style="width:0"></i></div><div class="note" id="e500"></div></div>
-      <div class="goal"><div class="gr"><span>1,000 subscribers (end of year)</span><b id="g1k">—</b></div><div class="bar"><i id="b1k" style="width:0"></i></div><div class="note" id="e1k"></div></div>
-      <div class="goal"><div class="gr"><span>25,000 total views</span><b id="g25">—</b></div><div class="bar"><i id="b25" style="width:0"></i></div></div>
-    </section>
+
       </div>
       <div class="grid2 even">
         <section class="card">
@@ -438,6 +474,85 @@ img{-webkit-user-drag:none;user-select:none}
         </section>
       </div>
       <section class="card" hidden><div class="wall mini" id="miniWall"></div></section>
+    </section>
+
+
+    <section class="page" data-page="metric" hidden>
+      <div class="mhead"><button class="btn" id="mBack" type="button">← Back</button><h1 id="mTitle">Views</h1></div>
+      <div class="mtabs" id="mTabs">
+        <button class="mtab" data-m="views" type="button"><span class="ml">Views</span><b class="mv">—</b><span class="mc"></span></button>
+        <button class="mtab" data-m="watch" type="button"><span class="ml">Watch hours</span><b class="mv">—</b><span class="mc"></span></button>
+        <button class="mtab" data-m="subs" type="button"><span class="ml">Subscribers</span><b class="mv">—</b><span class="mc"></span></button>
+      </div>
+      <section class="card">
+        <div class="mtop"><div class="chartsum" id="mSum"></div>
+          <span class="tabs" role="group" aria-label="Time range" id="mRange">
+            <button class="tab" data-mr="live" aria-pressed="false">Realtime</button>
+            <button class="tab" data-mr="7" aria-pressed="false">7 days</button>
+            <button class="tab" data-mr="28" aria-pressed="true">28 days</button>
+            <button class="tab" data-mr="90" aria-pressed="false">90 days</button>
+            <button class="tab" data-mr="365" aria-pressed="false">1 year</button></span></div>
+        <div class="chartwrap"><svg class="chart tall" id="mChart" viewBox="0 0 600 400" role="img" aria-label="Chart"></svg><div class="tip" id="mTip"></div></div>
+        <div class="note" id="mNote"></div>
+      </section>
+      <div class="mstats" id="mStats"></div>
+      <div class="grid2 even">
+        <section class="card"><h2 id="mTopH">Top uploads</h2><div class="list" id="mTop"></div></section>
+        <section class="card"><h2 id="mSplitH">Shorts vs videos vs lives</h2><div id="mSplit"></div><div class="note" id="mSplitNote"></div></section>
+      </div>
+    </section>
+
+    <section class="page" data-page="goals" hidden>
+      <div class="mhead"><button class="btn" id="gBack" type="button">← Back</button><h1>Goals</h1></div>
+      <div class="grid2">
+        <section class="card">
+          <h2>Will you hit 1K by Dec 31?</h2>
+          <div class="chartwrap"><svg class="chart tall" id="gChart" viewBox="0 0 600 400" role="img" aria-label="Subscriber goal chart"></svg></div>
+          <div class="legend"><span><i style="background:#3ea6ff"></i>Your subscribers</span><span><i style="background:#ffb84d"></i>At your current pace</span><span><i style="background:#3ddc84"></i>What you need</span></div>
+          <div class="note" id="gNote"></div>
+        </section>
+    <section class="card goalcard">
+      <h2>Goals</h2>
+      <div class="goal"><div class="gr"><span>500 subscribers</span><b id="g500">—</b></div><div class="bar"><i id="b500" style="width:0"></i></div><div class="note" id="e500"></div></div>
+      <div class="goal"><div class="gr"><span>1,000 subscribers (end of year)</span><b id="g1k">—</b></div><div class="bar"><i id="b1k" style="width:0"></i></div><div class="note" id="e1k"></div></div>
+      <div class="goal"><div class="gr"><span>25,000 total views</span><b id="g25">—</b></div><div class="bar"><i id="b25" style="width:0"></i></div></div>
+    </section>
+      </div>
+    </section>
+
+    <section class="page" data-page="ai" hidden>
+      <div class="mhead"><button class="btn" id="aBack" type="button">← Back</button><h1>AI helper</h1><span class="sub">Writes Short scripts and reviews your uploads using your real stats</span></div>
+      <div class="grid2 even">
+        <section class="card aibox">
+          <h2>✍️ Write a script</h2>
+          <label class="al" for="aiTopic">What's the Short about?</label>
+          <textarea id="aiTopic" rows="3" placeholder="e.g. I found a hidden elytra stash in someone's base on DonutSMP"></textarea>
+          <div class="al">Length</div>
+          <div class="tabs" id="aiLen"><button class="tab" data-al="30" aria-pressed="false">30 sec</button><button class="tab" data-al="45" aria-pressed="true">45 sec</button><button class="tab" data-al="60" aria-pressed="false">60 sec</button></div>
+          <div class="al">Style</div>
+          <div class="tabs" id="aiStyle"><button class="tab" data-as="hype" aria-pressed="true">Hype</button><button class="tab" data-as="funny" aria-pressed="false">Funny</button><button class="tab" data-as="story" aria-pressed="false">Story</button><button class="tab" data-as="tutorial" aria-pressed="false">How-to</button></div>
+          <button class="btn primary big2" id="aiScript" type="button">✨ Write my script</button>
+        </section>
+        <section class="card aibox">
+          <h2>🔍 Review my content</h2>
+          <label class="al" for="aiPick">Pick an upload</label>
+          <select id="aiPick"></select>
+          <button class="btn primary big2" id="aiReview" type="button">🔍 Review this upload</button>
+          <button class="btn big2" id="aiChannel" type="button">📊 Review my last 10 uploads</button>
+          <div class="note">It looks at views, how long people watch, where they swipe away and where viewers come from, then tells you what to fix.</div>
+        </section>
+      </div>
+      <section class="card" id="aiOutCard" hidden>
+        <h2 id="aiOutH">Result <button class="btn" id="aiCopy" type="button">📋 Copy</button></h2>
+        <div class="aiout" id="aiOut"></div>
+        <div class="note" id="aiMsg"></div>
+      </section>
+      <section class="card">
+        <h2>How the AI runs</h2>
+        <div class="note" id="aiHow"></div>
+        <div class="row" style="margin-top:10px;gap:8px;flex-wrap:nowrap"><input id="aiKey" type="password" autocomplete="off" placeholder="Optional: Anthropic API key (sk-ant-…)"><button class="btn" id="aiSave" type="button">Save key</button><button class="btn" id="aiClear" type="button">Remove</button></div>
+        <div class="note" id="aiKeyMsg"></div>
+      </section>
     </section>
 
     <section class="page" data-page="shorts" hidden>
@@ -627,7 +742,8 @@ const KEY = "oreokStudio.samples.v2", VKEY = "oreokStudio.vsamples.v1", RKEY = "
 
 let tok = { access: "", exp: 0 }, dailyAll = [];
 let channel = null, videos = [], an = {}, ret = store.get(RKEY, {}), daily = [], samples = store.get(KEY, []), vs = store.get(VKEY, {});
-let prevPage = "home", page = (s0 => s0 === "video" ? "home" : s0)(store.get("oreokStudio.page", "home")), sortBy = "new", metric = "dviews", boardBy = "new", openId = null, lastSubs = null;
+const SUBP = ["video", "metric", "goals", "ai"];
+let navPage = "home", subFrom = "home", prevPage = "home", page = (s0 => SUBP.includes(s0) ? "home" : s0)(store.get("oreokStudio.page", "home")), sortBy = "new", metric = "dviews", boardBy = "new", openId = null, lastSubs = null;
 const thumbs = {};
 function thumbImg(v, cls) { const i = el("img", cls); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; if (v.thumb) i.src = v.thumb; i.onerror = () => { if (v.thumbLo && i.src !== v.thumbLo) i.src = v.thumbLo; else i.style.visibility = "hidden"; }; return i; }
 
@@ -932,12 +1048,16 @@ function goals(s) {
       e.append(l2);
     } else if (sp) e.append(el("span", "gline no", "Not gaining subs right now (" + sp.src + ")"));
   }
+  // the Goals tile on Home
+  $("kGoal").textContent = s.subs >= 1000 ? "1K ✅" : fmt(s.subs) + " / 1K"; $("kGoalBar").style.width = Math.min(100, s.subs / 10) + "%";
+  if (s.subs < 1000) { const need = (1000 - s.subs) / left, ok = sp && sp.r > 0 && (1000 - s.subs) / sp.r <= left; $("dGoal").textContent = ok ? "✅ On track for Dec 31" : "Need " + (need >= 10 ? Math.ceil(need) : need.toFixed(1)) + " subs a day"; $("dGoal").className = "delta" + (ok ? " up" : ""); }
+  else { $("dGoal").textContent = "Goal reached! 🎉"; $("dGoal").className = "delta up"; }
   // views: next milestone once 25K is passed
   const steps = [25e3, 50e3, 100e3, 250e3, 500e3, 1e6, 2.5e6, 5e6, 1e7], vt = steps.find(x => x > s.views) || s.views * 2;
   const gl = $("g25").closest(".goal").querySelector(".gr span"); if (gl) gl.textContent = fmt(vt) + " total views";
   bar("g25", "b25", s.views, vt);
 }
-let liveFallback = false, chartSig = "", homeK = store.get("oreokStudio.homeK", "views"), range = store.get("oreokStudio.range", "28");
+let liveFallback = false, chartSig = "", homeK = "views", range = store.get("oreokStudio.range", "28");
 const CHART = {
   subs: { title: "Subscribers", daily: r => (r.subscribersGained || 0) - (r.subscribersLost || 0), unit: "net subscribers", live: x => x.subs, liveUnit: "subscribers" },
   views: { title: "Views", daily: r => r.views || 0, unit: "views", live: x => x.vsum, liveUnit: "views (all uploads)" },
@@ -999,7 +1119,7 @@ function niceMax(v) { if (v <= 0) return 4; const e = Math.pow(10, Math.floor(Ma
 // and a hover line with a dot and a little card. The realtime chart uses hourly bars like Studio's realtime card.
 function drawChart(svgId, sumId, tipId, k, rng, note) {
   const c = CHART[k], svg = $(svgId); while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const W = Math.round(svg.getBoundingClientRect().width) || 600, H = 240, L = 52, Rr = W - 12, T = 14, B = 206;
+  const W = Math.round(svg.getBoundingClientRect().width) || 600, H = Math.max(200, Math.round(svg.getBoundingClientRect().height) || 240), L = 52, Rr = W - 12, T = 14, B = H - 34;
   svg.setAttribute("viewBox", "0 0 " + W + " " + H);
   const data = chartData(k, rng), { pts, bars, live, unit } = data, prev = data.prev, sumEl = $(sumId), tip = $(tipId);
   tip.style.display = "none";
@@ -1009,7 +1129,7 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
     sumEl.textContent = ""; if (note) $(note).textContent = ""; return;
   }
   const n = pts.length, ys = pts.map(p => p.v), all = ys.concat(prev ? prev.map(p => p.v) : []);
-  const lo = Math.min(0, ...all), stepV = Math.max(c.dec ? .5 : 1, niceMax(Math.max(...all, 1) * 1.05 / 4)), top = stepV * 4, ticks = [0, 1, 2, 3, 4].map(f => lo + stepV * f);
+  const lo = Math.min(0, ...all), stepV = (sv0 => c.dec ? sv0 : Math.ceil(sv0) === 3 ? 4 : Math.ceil(sv0))(Math.max(c.dec ? .5 : 1, niceMax(Math.max(...all, 1) * 1.05 / 4))), top = stepV * 4, ticks = [0, 1, 2, 3, 4].map(f => lo + stepV * f);
   const step = (Rr - L) / (bars ? n : Math.max(1, n - 1));
   const X = i => bars ? L + step * (i + .5) : L + step * i, Y = v => B - (v - lo) / (top - lo) * (B - T);
   const fmtV = v => c.dec && Math.abs(v) < 100 ? (Math.round(v * 10) / 10).toLocaleString("en-US") : fmt(Math.round(v));
@@ -1037,8 +1157,8 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
   }
   // x-axis dates
   const lab = t => data.hourly ? new Date(t).toLocaleTimeString([], { hour: "numeric" }) : live ? new Date(t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : new Date(t).toLocaleDateString([], { day: "numeric", month: "short" });
-  const nl = Math.min(n, 2);
-  for (let q2 = 0; q2 < nl; q2++) { const i = Math.round(q2 * (n - 1) / Math.max(1, nl - 1)); svg.appendChild(Object.assign(sv("text", { x: X(i), y: 230, "text-anchor": q2 === 0 ? "start" : q2 === nl - 1 ? "end" : "middle" }), { textContent: lab(pts[i].t) })); }
+  const nl = Math.min(n, W > 1000 ? 6 : W > 650 ? 4 : 2);
+  for (let q2 = 0; q2 < nl; q2++) { const i = Math.round(q2 * (n - 1) / Math.max(1, nl - 1)); svg.appendChild(Object.assign(sv("text", { x: X(i), y: H - 10, "text-anchor": q2 === 0 ? "start" : q2 === nl - 1 ? "end" : "middle" }), { textContent: lab(pts[i].t) })); }
   // hover: a dot on the line (or the bar lights up) and a small card right next to it
   const vline = sv("line", { y1: T, y2: B, stroke: "rgba(255,255,255,.18)" }), dot = sv("circle", { r: 5.5, fill: "#3ea6ff", stroke: "#0f0f0f", "stroke-width": 2.5 });
   vline.style.display = dot.style.display = "none"; svg.append(vline, dot);
@@ -1068,6 +1188,8 @@ function drawChart(svgId, sumId, tipId, k, rng, note) {
   if (note) $(note).textContent = live ? (data.hourly ? "Each bar = views in that hour. Point at a bar to see it. The faded bar is this hour so far." : "Live, straight from YouTube while the app is open.") : "Point at the line to see each day." + (prev ? " Grey dashed line = the " + n + " days before, to compare." : "") + (drawChart._typ ? " Shaded band = your normal range." : "") + " YouTube Analytics runs about 2 days behind.";
 }
 function chart(force) {
+  if (page === "metric") return renderMetric(force);
+  if (page === "goals") return drawGoalChart(force);
   if (page !== "home") return;
   const hasLive = !!(CHART[homeK].live || CHART[homeK].liveFn), k = homeK;
   let rng = CHART[k].fixed ? "fixed" : (range === "live" && !hasLive ? "28" : range);
@@ -1076,13 +1198,13 @@ function chart(force) {
   const csig = k + rng + "|" + Object.values(vs).reduce((a, x) => a + x.length, 0) + "|" + dailyAll.length + ":" + (dailyAll.length ? dailyAll[dailyAll.length - 1].views : "") + "|" + samples.length + "|" + !!channel;
   if (!force && csig === chartSig) return; chartSig = csig;
   $("chartTitle").textContent = CHART[k].title;
-  document.querySelectorAll("[data-k]").forEach(t => t.classList.toggle("sel", t.dataset.k === k));
+  document.querySelectorAll("[data-k]").forEach(t => t.classList.remove("sel"));
   document.querySelectorAll("#rangeTabs [data-r]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.r === rng); b.hidden = b.dataset.r === "live" && !hasLive; });
   $("rangeTabs").style.visibility = CHART[k].fixed ? "hidden" : "";
   drawChart("chart", "chartSum", "chartTip", k, rng, "chartNote");
   if (liveFallback) { $("chartNote").textContent = "The live line fills in after about 10 minutes with the app open, so this shows the last 7 days for now."; document.querySelectorAll("#rangeTabs [data-r]").forEach(b => b.setAttribute("aria-pressed", b.dataset.r === "live")); }
 }
-document.querySelectorAll("[data-k]").forEach(t => { const go2 = () => { homeK = t.dataset.k; store.set("oreokStudio.homeK", homeK); chart(true); }; t.addEventListener("click", go2); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go2(); } }); });
+document.querySelectorAll("[data-k]").forEach(t => { const go2 = () => openMetric(t.dataset.k); t.addEventListener("click", go2); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go2(); } }); });
 document.querySelectorAll("#rangeTabs [data-r]").forEach(b => b.addEventListener("click", () => { range = b.dataset.r; store.set("oreokStudio.range", range); chart(true); anChart(true); }));
 const SRC = { SHORTS: "Shorts feed", YT_SEARCH: "YouTube search", SUBSCRIBER: "Subscribers", YT_CHANNEL: "Your channel page", RELATED_VIDEO: "Suggested", EXT_URL: "Other websites", NO_LINK_OTHER: "Direct / unknown", PLAYLIST: "Playlists", NOTIFICATION: "Notifications", END_SCREEN: "End screens", HASHTAGS: "Hashtags", YT_OTHER_PAGE: "Other YouTube", SOUND_PAGE: "Sound page", ANNOTATION: "Cards", CAMPAIGN_CARD: "Campaigns" };
 function renderSources(rows, boxId, emptyMsg) {
@@ -1459,9 +1581,243 @@ function drawTimeline(r, v, res) {
   svg.onpointerleave = () => tip.style.display = "none";
   svg.onclick = e => playDetail(fx(e) * v.dur);
 }
+// ---------------- full-screen metric page (click a tile on Home) ----------------
+let mMetric = "views", mRange = store.get("oreokStudio.mRange", "28"), mSig = "";
+const MT = { views: { title: "Views", f: "views", unit: "views" }, watch: { title: "Watch hours", f: "estimatedMinutesWatched", unit: "hours watched" }, subs: { title: "Subscribers", f: "subscribersGained", unit: "subscribers" } };
+const mTopCache = {}; let mTopBusy = {};
+function openMetric(m) { if (!MT[m]) m = "views"; mMetric = m; if (!SUBP.includes(page)) subFrom = page; show("metric"); }
+function openSub(p) { if (!SUBP.includes(page)) subFrom = page; show(p); }
+function closeSub() { show(subFrom && !SUBP.includes(subFrom) ? subFrom : "home"); }
+["mBack", "gBack", "aBack"].forEach(id => $(id).addEventListener("click", closeSub));
+document.querySelectorAll("[data-go]").forEach(t => { const go2 = () => openSub(t.dataset.go); t.addEventListener("click", go2); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go2(); } }); });
+document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { mMetric = b.dataset.m; renderMetric(true); }));
+document.querySelectorAll("[data-mr]").forEach(b => b.addEventListener("click", () => { mRange = b.dataset.mr; store.set("oreokStudio.mRange", mRange); renderMetric(true); }));
+const mKey = (m, r) => m === "views" && r === "live" ? "vph" : m;
+const fmtM = (m, v) => m === "watch" ? (Math.abs(v) < 100 ? (Math.round(v * 10) / 10).toLocaleString("en-US") : fmt(Math.round(v))) : m === "subs" ? (v > 0 ? "+" : "") + fmt(Math.round(v)) : fmt(Math.round(v));
+function periodSum(m, n, off) { const rows = dailyAll.slice(-(n + (off || 0)), off ? -off : undefined); return rows.length < n ? null : rows.reduce((a, r) => a + CHART[m].daily(r), 0); }
+function renderMetric(force) {
+  if (page !== "metric") return;
+  const m = mMetric, hasLive = m !== "watch";
+  let r = mRange === "live" && !hasLive ? "28" : mRange, fb = false;
+  if (r === "live" && chartData(mKey(m, r), "live").pts.length < (m === "views" ? 1 : 2) && dailyAll.length > 1) { r = "7"; fb = true; }
+  const n = r === "live" ? 7 : +r;
+  const sig = m + r + "|" + Object.values(vs).reduce((a, x) => a + x.length, 0) + "|" + dailyAll.length + ":" + (dailyAll.length ? dailyAll[dailyAll.length - 1].views : "") + "|" + samples.length + "|" + !!channel + "|" + ((mTopCache[n] || {}).t || 0);
+  if (!force && sig === mSig) return; mSig = sig;
+  $("mTitle").textContent = MT[m].title;
+  // the 3 big tabs (like Studio's analytics overview)
+  document.querySelectorAll("[data-m]").forEach(b => {
+    const k = b.dataset.m, cur = periodSum(k, n), prv = periodSum(k, n, n);
+    b.setAttribute("aria-pressed", k === m);
+    b.querySelector(".mv").textContent = cur == null ? "—" : fmtM(k, cur);
+    const mc = b.querySelector(".mc");
+    if (cur != null && prv) { const ch = (cur - prv) / Math.abs(prv); mc.textContent = (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch * 100)) + "% vs the " + n + " days before"; mc.className = "mc " + (ch >= 0 ? "up" : "down"); }
+    else { mc.textContent = "Last " + n + " days"; mc.className = "mc"; }
+  });
+  document.querySelectorAll("[data-mr]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.mr === (fb ? "live" : r)); b.hidden = b.dataset.mr === "live" && !hasLive; });
+  drawChart("mChart", "mSum", "mTip", mKey(m, r), r, "mNote");
+  if (fb) $("mNote").textContent = "Realtime fills in after about 10 minutes with the app open, so this shows the last 7 days for now.";
+  renderMStats(m, n); renderMTop(m, r, n);
+}
+function renderMStats(m, n) {
+  const box = $("mStats"); box.textContent = "";
+  const rows = dailyAll.slice(-n); if (!rows.length) { box.appendChild(el("div", "note", channel ? "Loading from YouTube Analytics…" : "Connect to see this.")); return; }
+  const c = CHART[m], vals = rows.map(r => c.daily(r)), tot = vals.reduce((a, b) => a + b, 0);
+  let bi = 0; vals.forEach((v, i) => { if (v > vals[bi]) bi = i; });
+  const dlab = d => new Date(d + "T12:00").toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
+  const card = (lab, val, sub) => { const d = el("div", "mstat"); d.append(el("span", "", lab), el("b", "", val)); if (sub) d.appendChild(el("i", "", sub)); box.appendChild(d); };
+  card(m === "subs" ? "Net subscribers" : "Total", fmtM(m, tot), "last " + rows.length + " days");
+  if (m === "subs") { const g = rows.reduce((a, r) => a + (r.subscribersGained || 0), 0), l = rows.reduce((a, r) => a + (r.subscribersLost || 0), 0); card("Gained / lost", "+" + fmt(g) + " / −" + fmt(l), l ? Math.round(l / Math.max(1, g) * 100) + "% unsubscribed again" : "nobody unsubscribed"); }
+  else card("Per day", fmtM(m, tot / rows.length), "on average");
+  card("Best day", fmtM(m, vals[bi]), dlab(rows[bi].day));
+  const prv = periodSum(m, n, n);
+  if (prv) { const ch = (tot - prv) / Math.abs(prv); card("Vs before", (ch >= 0 ? "▲ " : "▼ ") + Math.abs(Math.round(ch * 100)) + "%", "the " + n + " days before: " + fmtM(m, prv)); }
+  else card("Today so far", "—", "YouTube Analytics is ~2 days behind");
+}
+async function loadMTop(n) {
+  if (mTopBusy[n] || !channel) return; mTopBusy[n] = true;
+  try {
+    const j = await api(q(AN, { ids: "channel==MINE", startDate: pday(new Date(Date.now() - n * 864e5)), endDate: pday(), dimensions: "video", metrics: "views,estimatedMinutesWatched,subscribersGained", sort: "-views", maxResults: "200" }));
+    mTopCache[n] = { t: Date.now(), rows: table(j) };
+  } catch (e) { mTopCache[n] = { t: Date.now(), rows: [], err: e.message }; }
+  mTopBusy[n] = false; if (page === "metric") renderMetric(true);
+}
+function renderMTop(m, r, n) {
+  const box = $("mTop"), split = $("mSplit"); box.textContent = ""; split.textContent = ""; $("mSplitNote").textContent = "";
+  const c = mTopCache[n]; if (!c || Date.now() - c.t > 10 * 60e3) loadMTop(n);
+  const val = x => m === "views" ? x.views || 0 : m === "watch" ? (x.estimatedMinutesWatched || 0) / 60 : x.subscribersGained || 0;
+  let list;
+  if (r === "live" && m === "views") {
+    list = videos.map(v => ({ v, n: hourGain(v.id) })).filter(x => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
+    $("mTopH").textContent = "Top uploads · last hour";
+    if (!list.length) box.appendChild(el("div", "note", "Shows up after about 10 minutes with the app open."));
+  } else {
+    $("mTopH").textContent = "Top uploads · " + (m === "subs" ? "subs gained" : MT[m].title.toLowerCase()) + " · last " + n + " days";
+    if (!c) { box.appendChild(el("div", "note", "Loading…")); }
+    else list = c.rows.map(x => ({ v: videos.find(v => v.id === x.video), n: val(x) })).filter(x => x.v && x.n > 0).sort((a, b) => b.n - a.n).slice(0, 10);
+    if (c && !list.length) box.appendChild(el("div", "note", c.err ? "YouTube Analytics error: " + c.err : "Nothing in this period yet."));
+  }
+  if (list && list.length) { const mx = list[0].n; list.forEach(x => { const ex = el("span"); const bar = el("i", "lbar"); bar.style.width = Math.max(3, x.n / mx * 100) + "%"; ex.appendChild(bar); const row = lrow(x.v, fmtM(m === "subs" ? "views" : m, x.n), null); row.querySelector(".lt").appendChild(bar); box.appendChild(row); }); }
+  // Shorts vs videos vs lives
+  if (c && c.rows.length) {
+    const sum = { short: 0, video: 0, live: 0 }; c.rows.forEach(x => { const v = videos.find(v2 => v2.id === x.video); if (v) sum[typeOf(v)] += val(x); });
+    const tot = sum.short + sum.video + sum.live;
+    $("mSplitH").textContent = "Shorts vs videos vs lives · last " + n + " days";
+    if (!tot) split.appendChild(el("div", "note", "Nothing in this period yet."));
+    else [["short", "Shorts"], ["video", "Videos"], ["live", "Lives"]].forEach(([k, lab]) => { const row = el("div", "splitrow"); row.appendChild(el("span", "", lab)); const sb = el("span", "sb"), i = el("i"); i.style.width = (sum[k] / tot * 100) + "%"; sb.appendChild(i); row.appendChild(sb); row.appendChild(el("span", "", fmtM(m === "subs" ? "views" : m, sum[k]) + " · " + Math.round(sum[k] / tot * 100) + "%")); split.appendChild(row); });
+    if (tot && m === "views" && r === "live") $("mSplitNote").textContent = "Split uses the last 7 days.";
+  } else if (c) split.appendChild(el("div", "note", "Nothing in this period yet.")); else split.appendChild(el("div", "note", "Loading…"));
+}
+
+// ---------------- goals page: will you hit 1K by Dec 31? ----------------
+function drawGoalChart() {
+  if (page !== "goals") return;
+  const svg = $("gChart"); while (svg.firstChild) svg.removeChild(svg.firstChild);
+  const W = Math.round(svg.getBoundingClientRect().width) || 600, H = Math.max(240, Math.round(svg.getBoundingClientRect().height) || 400), L = 52, Rr = W - 16, T = 18, B = H - 34;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  if (!channel || dailyAll.length < 7) { svg.appendChild(Object.assign(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }), { textContent: channel ? "Loading from YouTube Analytics…" : "Connect to see this." })); $("gNote").textContent = ""; return; }
+  const day = 864e5, now = Date.now(), eoy = new Date(new Date().getFullYear() + 1, 0, 1).getTime() - 1, target = 1000;
+  // subscriber history: today's count, walked back with YouTube's daily net subs
+  const hist = dailyAll.slice(-60); let cur = channel.subs; const pts = [{ t: now, v: cur }];
+  for (let i = hist.length - 1; i >= 0; i--) { const r = hist[i]; pts.unshift({ t: new Date(r.day + "T12:00").getTime(), v: cur }); cur -= (r.subscribersGained || 0) - (r.subscribersLost || 0); }
+  const left0 = Math.max(1, Math.ceil((eoy - now) / day)), sp = subsPerDay(), rate = sp ? sp.r : 0, endPace = Math.round(channel.subs + rate * left0);
+  const lo0 = Math.max(0, Math.min(...pts.map(p => p.v))), hi0 = Math.max(target, endPace, channel.subs), gstep = niceMax((hi0 - lo0) / 4.5);
+  const t0 = pts[0].t, t1 = eoy, vmin = Math.floor(lo0 / gstep) * gstep, vmax = vmin + gstep * Math.max(4, Math.ceil((hi0 * 1.03 - vmin) / gstep));
+  const X = t => L + (t - t0) / (t1 - t0) * (Rr - L), Y = v => B - (v - vmin) / (vmax - vmin) * (B - T);
+  for (let v = vmin; v <= vmax + 1e-6; v += gstep) { const y = Y(v); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255,.07)" })); svg.appendChild(Object.assign(sv("text", { x: L - 8, y: y + 4, "text-anchor": "end" }), { textContent: fmt(Math.round(v)) })); }
+  // target line
+  svg.appendChild(sv("line", { x1: L, x2: Rr, y1: Y(target), y2: Y(target), stroke: "#fff", "stroke-width": 1.5, "stroke-dasharray": "2 5" }));
+  svg.appendChild(Object.assign(sv("text", { x: L + 6, y: Y(target) - 7 }), { textContent: "1,000 goal" }));
+  // today + Dec 31 markers
+  [[now, "Today"], [eoy, "Dec 31"]].forEach(([t, lab], i) => { svg.appendChild(sv("line", { x1: X(t), x2: X(t), y1: T, y2: B, stroke: "rgba(255,255,255,.18)" })); svg.appendChild(Object.assign(sv("text", { x: X(t) + (i ? -4 : 0), y: H - 10, "text-anchor": i ? "end" : "middle" }), { textContent: lab })); });
+  svg.appendChild(Object.assign(sv("text", { x: L, y: H - 10 }), { textContent: new Date(t0).toLocaleDateString([], { day: "numeric", month: "short" }) }));
+  // needed line (green) and pace line (orange)
+  svg.appendChild(sv("line", { x1: X(now), y1: Y(channel.subs), x2: X(eoy), y2: Y(target), stroke: "#3ddc84", "stroke-width": 2.5, "stroke-dasharray": "7 6" }));
+  svg.appendChild(sv("line", { x1: X(now), y1: Y(channel.subs), x2: X(eoy), y2: Y(Math.max(vmin, endPace)), stroke: "#ffb84d", "stroke-width": 2.5, "stroke-dasharray": "3 5", "stroke-linecap": "round" }));
+  // history (blue)
+  const d = pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+  svg.appendChild(sv("path", { d: d + ` L${X(now)} ${B} L${X(t0)} ${B} Z`, fill: "rgba(62,166,255,.10)" }));
+  svg.appendChild(sv("path", { d, fill: "none", stroke: "#3ea6ff", "stroke-width": 3, "stroke-linejoin": "round" }));
+  svg.appendChild(sv("circle", { cx: X(now), cy: Y(channel.subs), r: 6, fill: "#3ea6ff", stroke: "#0f0f0f", "stroke-width": 3 }));
+  // end labels
+  const lab = (x, y, txt, col) => { const t = sv("text", { x, y, "text-anchor": "end" }); t.setAttribute("style", "fill:" + col + ";font-weight:900;font-size:13.5px;paint-order:stroke;stroke:#212121;stroke-width:6px;stroke-linejoin:round"); t.textContent = txt; svg.appendChild(t); };
+  lab(Rr - 4, Y(Math.max(vmin, endPace)) + (endPace >= target ? -12 : 24), "≈" + fmt(endPace) + " by Dec 31 at your pace", "#ffb84d");
+  const left = Math.max(1, Math.ceil((eoy - now) / day)), need = (target - channel.subs) / left;
+  $("gNote").textContent = channel.subs >= target ? "You did it! 🎉" : "You have " + fmt(channel.subs) + ". You need " + fmt(target - channel.subs) + " more in " + left + " days = " + (need >= 10 ? Math.ceil(need) : need.toFixed(1)) + " a day. You're getting " + rate.toFixed(1) + " a day (" + (sp ? sp.src : "recent") + "), so " + (endPace >= target ? "you'll make it ✅" : "you'd end the year around " + fmt(Math.round(endPace)) + ". You need about " + Math.max(1, Math.round(need / Math.max(.1, rate) * 10) / 10) + "× more subs a day.");
+}
+
+// ---------------- AI helper: writes scripts + reviews uploads ----------------
+const AIKEY = "oreokStudio.aiKey"; let aiLen = "45", aiStyle = "hype", aiBusy = false, aiCtl = null;
+document.querySelectorAll("[data-al]").forEach(b => b.addEventListener("click", () => { aiLen = b.dataset.al; document.querySelectorAll("[data-al]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+document.querySelectorAll("[data-as]").forEach(b => b.addEventListener("click", () => { aiStyle = b.dataset.as; document.querySelectorAll("[data-as]").forEach(x => x.setAttribute("aria-pressed", x === b)); }));
+function aiKey() { try { return localStorage.getItem(AIKEY) || ""; } catch (e) { return ""; } }
+function renderAI() {
+  const sel = $("aiPick"), keep = sel.value; sel.textContent = "";
+  videos.filter(v => v.privacy !== "private").slice().sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 60).forEach(v => { const o = el("option", "", (typeOf(v) === "short" ? "📱 " : typeOf(v) === "live" ? "🔴 " : "🎬 ") + v.title + " · " + fmt(v.views) + " views"); o.value = v.id; sel.appendChild(o); });
+  if (!sel.options.length) { const o = el("option", "", channel ? "Loading your uploads…" : "Connect to YouTube first"); o.value = ""; sel.appendChild(o); }
+  if (keep && [...sel.options].some(o => o.value === keep)) sel.value = keep;
+  const k = aiKey();
+  $("aiHow").textContent = k ? "Runs right here in the app with your Anthropic API key (saved only on this computer)." : "Free way (no key): the buttons open Claude in your browser with your real stats already filled in, using your Claude account. If the box is empty, press Ctrl+V. Want answers right inside this app instead? Paste an Anthropic API key below (from console.anthropic.com, it costs a little each time).";
+  $("aiKey").value = ""; $("aiKey").placeholder = k ? "Key saved ✓ (" + k.slice(0, 10) + "…)" : "Optional: Anthropic API key (sk-ant-…)"; $("aiClear").hidden = !k;
+}
+$("aiSave").addEventListener("click", () => { const v = $("aiKey").value.trim(); if (!/^sk-ant-/.test(v)) { $("aiKeyMsg").textContent = "That doesn't look like an Anthropic key (they start with sk-ant-)."; return; } try { localStorage.setItem(AIKEY, v); } catch (e) {} $("aiKeyMsg").textContent = "Saved. The AI now runs inside the app."; renderAI(); });
+$("aiClear").addEventListener("click", () => { try { localStorage.removeItem(AIKEY); } catch (e) {} $("aiKeyMsg").textContent = "Key removed."; renderAI(); });
+function vStats(v) {
+  const a = an[v.id] || {}, sw = a.views && a.engagedViews != null ? Math.max(0, 1 - a.engagedViews / a.views) : null;
+  const parts = [typeOf(v) + ", " + secs(v.dur) + " long", fmt(v.views) + " views", fmt(v.likes) + " likes", fmt(v.comments) + " comments", "posted " + new Date(v.published).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" })];
+  if (a.averageViewDuration) parts.push("avg watched " + secs(a.averageViewDuration) + " (" + Math.round(a.averageViewPercentage || 0) + "% of it)");
+  if (sw != null) parts.push(Math.round(sw * 100) + "% swiped away early");
+  if (a.subscribersGained != null) parts.push("+" + fmt(a.subscribersGained) + " subs");
+  return "\"" + v.title + "\": " + parts.join(", ");
+}
+function aiContext() {
+  const pub = videos.filter(v => v.privacy === "public");
+  const top = pub.slice().sort((a, b) => b.views - a.views).slice(0, 6), recent = pub.slice().sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 6);
+  const sh = pub.filter(v => typeOf(v) === "short" && an[v.id] && an[v.id].averageViewPercentage);
+  const avgPct = sh.length ? Math.round(sh.reduce((s2, v) => s2 + an[v.id].averageViewPercentage, 0) / sh.length) : null;
+  const swl = sh.filter(v => an[v.id].engagedViews != null && an[v.id].views), avgSw = swl.length ? Math.round(swl.reduce((s2, v) => s2 + (1 - an[v.id].engagedViews / an[v.id].views), 0) / swl.length * 100) : null;
+  return "CHANNEL: " + (channel ? channel.title + " (" + channel.handle + "), " + fmt(channel.subs) + " subscribers, " + fmt(channel.views) + " total views" : "oreok") + ". Makes Minecraft YouTube Shorts about the DonutSMP server (bases, raids, rare items, money). Goal: 1,000 subs by Dec 31.\n" +
+    (avgPct != null ? "Channel average for Shorts: " + avgPct + "% of the Short watched" + (avgSw != null ? ", " + avgSw + "% swipe away early" : "") + ".\n" : "") +
+    "BEST UPLOADS:\n" + top.map(v => "- " + vStats(v)).join("\n") + "\nNEWEST UPLOADS:\n" + recent.map(v => "- " + vStats(v)).join("\n");
+}
+function promptScript() {
+  const topic = $("aiTopic").value.trim();
+  if (!topic) { $("aiTopic").focus(); $("aiTopic").placeholder = "Type what the Short is about first 👆"; return null; }
+  const style = { hype: "hype and fast, big energy", funny: "funny, with a joke or twist", story: "a mini story with a payoff at the end", tutorial: "a quick how-to with clear steps" }[aiStyle];
+  return "You write YouTube Shorts scripts for a young Minecraft creator. Use simple words and short punchy lines.\n\n" + aiContext() +
+    "\n\nWrite a " + aiLen + "-second Short script about: " + topic + "\nStyle: " + style + ".\nUse what works on this channel (look at the best uploads above).\n\nFormat exactly like this, no long intro:\n## Titles\n3 title ideas, under 45 characters each.\n## Hook (first 2 seconds)\nWhat's on screen + what's said. It must stop people swiping.\n## Script\nTimestamped lines like: **0:00–0:03** VO: ... · ON SCREEN: ... · SHOT: ...\n## Ending\nHow it ends so it loops back to the start.\n## Tip\nOne line on what to do while filming.";
+}
+async function promptReview(id) {
+  const v = videos.find(x => x.id === id); if (!v) return null;
+  let r = ret[id]; if (!r) { try { r = await loadRetention(id); } catch (e) {} }
+  const res = r ? analyse(r) : null, qm = quickMarks(v, an[id]);
+  let drops = res && res.moments.length ? res.moments.map(m => "-" + Math.round(m.lost * 100) + "% of viewers left around " + secs(m.x * v.dur)).join("; ") : "";
+  if (res) drops += (drops ? "; " : "") + Math.round(res.end * 100) + "% still watching at the end";
+  if (!res && qm.length) drops = qm.map(m => m.label).join("; ");
+  const src = (vsrcCache[id] || []).slice(0, 5).map(x => (SRC[x.insightTrafficSourceType] || x.insightTrafficSourceType) + " " + fmt(x.views)).join(", ");
+  return "You review YouTube uploads for a young Minecraft creator. Be honest, specific and short. Simple words.\n\n" + aiContext() +
+    "\n\nREVIEW THIS UPLOAD:\n" + vStats(v) + (drops ? "\nWhere viewers leave: " + drops : "") + (src ? "\nWhere viewers came from: " + src : "") +
+    "\n\nFormat exactly like this:\n## Score\nX/10 and one sentence why (compare with the channel's other uploads).\n## What worked\nUp to 3 bullets.\n## What to fix\nUp to 3 bullets, point at exact seconds when you can.\n## Better titles\n3 options.\n## Next Short\nOne idea that uses what worked here.";
+}
+function promptChannel() {
+  const last = videos.filter(v => v.privacy === "public").slice().sort((a, b) => new Date(b.published) - new Date(a.published)).slice(0, 10);
+  if (!last.length) return null;
+  return "You coach a young Minecraft YouTube Shorts creator. Be honest, specific and short. Simple words.\n\n" + aiContext() + "\n\nLAST 10 UPLOADS:\n" + last.map(v => "- " + vStats(v)).join("\n") +
+    "\n\nFormat exactly like this:\n## The big picture\n2 sentences: is the channel growing, and why.\n## What's working\nUp to 3 bullets with examples from the list.\n## What's not\nUp to 3 bullets.\n## Do this next week\n3 concrete things (topics, hooks, posting).\n## 1K by Dec 31?\nOne line on what it would take.";
+}
+function mdInto(box, text, cursor) {
+  box.textContent = ""; let ul = null;
+  const inline = (parent, s2) => { s2.split(/(\*\*[^*]+\*\*)/).forEach(part => { if (/^\*\*[^*]+\*\*$/.test(part)) parent.appendChild(el("b", "", part.slice(2, -2))); else if (part) parent.appendChild(document.createTextNode(part)); }); };
+  text.split("\n").forEach(line => {
+    const t = line.trim(); if (!t) { ul = null; return; }
+    if (/^#{1,4}\s/.test(t)) { ul = null; const h = el("h3"); inline(h, t.replace(/^#+\s*/, "")); box.appendChild(h); return; }
+    if (/^([-*•]|\d+[.)])\s/.test(t)) { if (!ul) { ul = el("ul"); ul.style.margin = "0"; box.appendChild(ul); } const li = el("li"); inline(li, t.replace(/^([-*•]|\d+[.)])\s/, "")); ul.appendChild(li); return; }
+    ul = null; const d = el("div"); inline(d, t); box.appendChild(d);
+  });
+  if (cursor) { const last = box.lastElementChild || box; last.classList.add("cur"); }
+}
+async function runAI(title, prompt) {
+  if (!prompt || aiBusy) return;
+  const out = $("aiOut"), msg = $("aiMsg"); $("aiOutCard").hidden = false; $("aiOutH").firstChild.textContent = title + " "; out.textContent = ""; msg.textContent = "";
+  const key = aiKey();
+  if (!key) {
+    try { await navigator.clipboard.writeText(prompt); } catch (e) {}
+    const url = "https://claude.ai/new?q=" + encodeURIComponent(prompt);
+    window.open(url.length < 12000 ? url : "https://claude.ai/new", "_blank", "noopener");
+    mdInto(out, "**Opened Claude in your browser** with your stats filled in.\n\nIf the message box is empty, click it and press **Ctrl+V**, then Enter.\n\nThe prompt is also copied, so you can paste it into the Claude app.");
+    msg.textContent = "Tip: paste an Anthropic API key at the bottom to get answers right here instead.";
+    $("aiOut").dataset.copy = prompt; return;
+  }
+  aiBusy = true; ["aiScript", "aiReview", "aiChannel"].forEach(id => $(id).disabled = true);
+  out.appendChild(el("div", "note cur", "Thinking…")); out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  let text = "";
+  try {
+    for (const model of ["claude-sonnet-5-5", "claude-sonnet-4-5"]) {
+      aiCtl = new AbortController(); const tm = setTimeout(() => aiCtl.abort(), 90000);
+      const r = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", signal: aiCtl.signal, headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json", "anthropic-dangerous-direct-browser-access": "true" }, body: JSON.stringify({ model, max_tokens: 1800, stream: true, messages: [{ role: "user", content: prompt }] }) });
+      if (r.status === 404) { clearTimeout(tm); continue; }   // model name not available on this key: try the next one
+      if (!r.ok) { clearTimeout(tm); let j = null; try { j = await r.json(); } catch (e) {} const m2 = (j && j.error && j.error.message) || ("HTTP " + r.status); throw new Error(r.status === 401 ? "That API key didn't work. Check it in AI settings below." : r.status === 429 ? "Too many requests right now. Wait a minute and try again." : /credit/i.test(m2) ? "Your Anthropic account is out of credit." : m2); }
+      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", last = 0;
+      while (true) {
+        const { done, value } = await rd.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); let nl;
+        while ((nl = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, nl).trim(); buf = buf.slice(nl + 1); if (!line.startsWith("data:")) continue; try { const ev = JSON.parse(line.slice(5)); if (ev.type === "content_block_delta" && ev.delta && ev.delta.text) text += ev.delta.text; if (ev.type === "error") throw new Error(ev.error && ev.error.message || "AI error"); } catch (e) { if (e.message && !/JSON/.test(e.message)) throw e; } }
+        if (Date.now() - last > 80) { mdInto(out, text, true); last = Date.now(); }
+      }
+      clearTimeout(tm); break;
+    }
+    if (!text) throw new Error("No answer came back. Try again.");
+    mdInto(out, text); out.dataset.copy = text; msg.textContent = "Done · made with Claude";
+  } catch (e) { mdInto(out, text || ""); msg.textContent = (e.name === "AbortError" ? "The AI took too long. Try again." : e.message || "Something went wrong.") ; msg.classList.add("err"); setTimeout(() => msg.classList.remove("err"), 8000); if (!/key|credit/i.test(e.message || "")) out.dataset.copy = text || prompt; }
+  aiBusy = false; ["aiScript", "aiReview", "aiChannel"].forEach(id => $(id).disabled = false);
+}
+$("aiScript").addEventListener("click", () => runAI("✍️ Your script", promptScript()));
+$("aiReview").addEventListener("click", async () => { const id = $("aiPick").value; if (!id) return; $("aiReview").disabled = true; let p2 = null; try { p2 = await promptReview(id); } catch (e) {} $("aiReview").disabled = false; runAI("🔍 Review", p2); });
+$("aiChannel").addEventListener("click", () => runAI("📊 Your last 10 uploads", promptChannel()));
+$("aiCopy").addEventListener("click", async () => { const t = $("aiOut").dataset.copy || $("aiOut").innerText; try { await navigator.clipboard.writeText(t); $("aiCopy").textContent = "✓ Copied"; } catch (e) { $("aiCopy").textContent = "Couldn't copy"; } setTimeout(() => $("aiCopy").textContent = "📋 Copy", 1500); });
+
 function closeDetail() { stopPlayer(); openId = null; show(prevPage && prevPage !== "video" ? prevPage : "home"); }
 $("dClose").addEventListener("click", closeDetail);
-document.addEventListener("keydown", e => { if (e.key === "Escape" && page === "video") closeDetail(); });
+document.addEventListener("keydown", e => { if (e.key !== "Escape" || ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement && document.activeElement.tagName)) return; if (page === "video") closeDetail(); else if (["metric", "goals", "ai"].includes(page)) closeSub(); });
 document.querySelectorAll("[data-t]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === wallType); b.addEventListener("click", () => { wallType = b.dataset.t; store.set("oreokStudio.wallType", wallType); document.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }); });
 document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { sortBy = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }));
 
@@ -1580,10 +1936,12 @@ function alertLabel() { const b = $("alertBtn"); if (!("Notification" in window)
 // ---------------- pages ----------------
 function show(p) {
   if (p !== "video" && page === "video") stopPlayer();
-  page = p; store.set("oreokStudio.page", p === "video" ? prevPage : p);
+  if (!SUBP.includes(p)) navPage = p;
+  page = p; store.set("oreokStudio.page", navPage);
   document.querySelectorAll(".page").forEach(x => x.hidden = x.dataset.page !== p);
-  document.querySelectorAll(".nav button").forEach(b => { if (b.dataset.p === (p === "video" ? prevPage : p)) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
-  if (p === "home") chart(true);
+  document.querySelectorAll(".nav button").forEach(b => { if (b.dataset.p === navPage) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  if (p === "home" || p === "metric" || p === "goals") chart(true);
+  if (p === "ai") renderAI();
   if (p === "analytics") anChart();
   window.scrollTo(0, 0);
 }
