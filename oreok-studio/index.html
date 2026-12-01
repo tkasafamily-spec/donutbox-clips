@@ -3,7 +3,7 @@
 <title>oreok Studio</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Pixelify+Sans:wght@500;600;700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" media="print" onload="this.media='all'">
 </head><body>
 <style>
 /* Layout: Studio-style command center. Live KPI band, then the Shorts wall (thumbnails with the retention line drawn on them), then charts, schedule and ideas. Single dark look by choice. */
@@ -15,7 +15,7 @@
 }
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--body);margin:0}
-.wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
+.unused-wrap{max-width:1280px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:18px}
 header{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
 .logo{width:42px;height:42px;border-radius:8px;background:transparent;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:20px;color:#fff;overflow:hidden}
 .logo img{width:100%;height:100%;object-fit:cover}
@@ -163,51 +163,60 @@ input,select{font:500 14.5px var(--body);padding:10px 12px}
 .chart text{font:700 12px var(--mono)}
 /* since-last-open strip */
 .since{background:linear-gradient(90deg,rgba(255,59,59,.16),rgba(255,138,59,.08));border:1px solid rgba(255,59,59,.45);border-radius:14px;padding:14px 18px;display:flex;gap:10px 22px;align-items:center;flex-wrap:wrap}
-.since>b{font:700 16px var(--display)}
+.since>b{font:900 16px var(--display)}
 .since .it{font-size:15px;font-weight:600;color:var(--mute)}
 .since .it strong{color:var(--fg);font:800 20px var(--display);margin-right:5px}
 .since .x2{margin-left:auto;background:none;border:none;color:var(--mute);font-size:20px;cursor:pointer}
 /* ---- app shell: header on top, page tabs fixed to the bottom of the screen ---- */
-:root{--bg:#1b1713;--panel:#2a241e;--panel2:#352d25;--line:#4a3f33;--fg:#f4ead8;--mute:#cdbfa6;
-  --accent:#d9452b;--accent2:#e8a13a;--good:#6dbb3c;--warn:#f2c14e;--info:#5fc7d9;
-  --display:"Pixelify Sans","Space Grotesk",system-ui,sans-serif;--hi:rgba(255,240,210,.10);--lo:rgba(0,0,0,.45)}
-body{background:var(--bg);background-image:linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%),linear-gradient(45deg,rgba(255,255,255,.018) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.018) 75%);background-size:32px 32px;background-position:0 0,16px 16px}
-.card,.kpi,.since,.short,.stat,.moment,.idea{border-radius:6px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
-.card,.kpi{background:var(--panel);border:2px solid #0f0c09}
-.short,.stat,.moment,.idea{border:2px solid #0f0c09}
-.btn{border-radius:6px;border:2px solid #0f0c09;background:#5b5045;box-shadow:inset 2px 2px 0 rgba(255,255,255,.18),inset -2px -2px 0 rgba(0,0,0,.35)}
-.btn:hover{background:#6b5f52;border-color:#0f0c09}
-.btn.primary{background:var(--good);border-color:#0f0c09;color:#10200a;text-shadow:none}
-.btn.primary:hover{background:#7fcf4a}
-.tab{border-radius:6px;border:2px solid #0f0c09;background:#3a3129}
-.tab[aria-pressed="true"]{background:var(--warn);color:#2a1d05;border-color:#0f0c09}
-.kpi .val{color:var(--warn);text-shadow:3px 3px 0 #000}
-.card h2,.ptitle h1,#dTitle,.brand b{font-family:var(--display);letter-spacing:.02em}
-.ptitle h1{text-shadow:3px 3px 0 #000}
-.bar{border-radius:3px;border:2px solid #0f0c09;height:16px;background:#1a1510}
-.bar i{border-radius:0;background:repeating-linear-gradient(90deg,var(--good) 0 14px,#5aa232 14px 16px)}
+/* Theme: plain black with Vice City sunset colours (pink -> orange, purple, teal) */
+:root{--bg:#000;--panel:#0d0d10;--panel2:#16161b;--line:#24242c;--fg:#ffffff;--mute:#a9a9b8;
+  --accent:#ff2e88;--accent2:#ff8a3d;--good:#2ee6c5;--warn:#ffb03a;--info:#8b5cff;
+  --vc:linear-gradient(90deg,#ff2e88,#ff8a3d);--vc2:linear-gradient(135deg,#8b5cff,#ff2e88 55%,#ff8a3d);
+  --display:"Inter",system-ui,sans-serif;--body:"Inter",system-ui,sans-serif;--mono:"Inter",system-ui,sans-serif}
+.mono,.delta,td{font-variant-numeric:tabular-nums}
+.mono{font-weight:700}
+body{background:#000;font-weight:500}
+.card,.kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px}
+.short,.stat,.moment,.idea{border:1px solid var(--line);border-radius:12px;background:var(--panel2)}
+.btn{border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-weight:800}
+.btn:hover{border-color:#3a3a46;background:#1d1d24}
+.btn.primary{background:var(--vc);border:0;color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.tab{border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:800}
+.tab:hover{color:#fff;border-color:#3a3a46}
+.tab[aria-pressed="true"]{background:var(--vc);color:#fff;border-color:transparent}
+.kpi .val{background:var(--vc);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:900;letter-spacing:-.02em}
+.card h2,.ptitle h1,#dTitle,.brand b{font-family:var(--display);font-weight:900;letter-spacing:-.01em}
+.ptitle h1{font-size:36px}
+.bar{border-radius:999px;border:0;height:12px;background:#1a1a20}
+.bar i{border-radius:999px;background:var(--vc)}
 .dot.on{background:var(--good)}
-.since{background:linear-gradient(90deg,rgba(242,193,78,.18),rgba(217,69,43,.10));border:2px solid #0f0c09}
-.chip.hot{background:var(--accent)} .chip.sch{background:var(--info)}
-.drawer .panel{background:var(--panel);border:2px solid #0f0c09;border-radius:8px;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo),0 20px 60px rgba(0,0,0,.6)}
-.src .b i{background:var(--info)}
+.since{background:linear-gradient(90deg,rgba(255,46,136,.16),rgba(255,138,61,.10));border:1px solid rgba(255,46,136,.45);border-radius:14px}
+.chip.hot{background:var(--accent)} .chip.sch{background:var(--info);color:#fff}
+.drawer .panel{background:#0b0b0e;border:1px solid var(--line);border-radius:18px;box-shadow:0 30px 80px rgba(0,0,0,.8)}
+.src .b i{background:var(--vc)}
+.delta.up{color:var(--good)} .delta.down{color:var(--accent)}
+.swipe{color:var(--warn)}
+.gain{color:var(--good)}
+.rank{color:var(--accent)}
+.legend i{border-radius:2px}
 .app{display:block;min-height:100vh;padding-bottom:84px}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px max(16px,2vw);background:rgba(27,23,19,.97);border-bottom:2px solid #0f0c09}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:16px;padding:12px max(16px,2vw);background:rgba(0,0,0,.92);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(255,46,136,.25)}
 .brand{display:flex;gap:10px;align-items:center}
 .brand b{display:block;font-size:20px} .brand span{font-size:13px;color:var(--mute);font-weight:600}
 .top .live{margin-left:auto;font-size:13.5px}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:#14110e;border-top:3px solid #0f0c09;box-shadow:0 -2px 0 rgba(255,240,210,.06) inset;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
-.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:2px solid transparent;color:var(--mute);font:700 13px var(--body);padding:7px 4px;border-radius:6px;cursor:pointer}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(0,0,0,.95);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom))}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:1px solid transparent;color:var(--mute);font:800 13px var(--body);padding:7px 4px;border-radius:12px;cursor:pointer}
 .nav button span{font-size:20px;line-height:1}
 .nav button:hover{background:var(--panel2);color:var(--fg)}
-.nav button[aria-current="page"]{background:var(--panel2);color:var(--warn);border-color:#0f0c09;box-shadow:inset 2px 2px 0 var(--hi),inset -2px -2px 0 var(--lo)}
+.nav button[aria-current="page"]{background:var(--panel2);color:#fff;border-color:var(--line);box-shadow:inset 0 -3px 0 var(--accent)}
 .main{padding:20px max(16px,2vw) 24px;min-width:0}
 .page{display:grid;gap:18px;max-width:1280px;margin:0 auto}
 .ptitle{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
 .ptitle h1{font-size:34px}
 .wall.mini{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 .short{content-visibility:auto;contain-intrinsic-size:auto 520px}
-.setup input.bad{border-color:var(--accent);box-shadow:0 0 0 3px rgba(217,69,43,.3)}
+.setup input.bad{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,46,136,.3)}
 .drawer{z-index:20}
 @media (max-width:700px){.top .live span#liveTxt{display:none}.nav button{font-size:11.5px}}
 .dot.on{animation:none}
@@ -225,13 +234,15 @@ body{background:var(--bg);background-image:linear-gradient(45deg,rgba(255,255,25
 .thumb.wide{aspect-ratio:16/9}
 .big.wide{aspect-ratio:16/9}
 .dgrid:has(.big.wide){grid-template-columns:minmax(300px,520px) 1fr}
-table.board td{padding:10px 8px}
-table.board tr:hover td{background:rgba(242,193,78,.06)}
+table.board td{padding:6px 8px}
+.tchip{display:inline-block;font:800 11px var(--body);padding:3px 8px;border-radius:999px;color:#fff}
+.t-short{background:#ff2e88} .t-video{background:#8b5cff} .t-live{background:#ff8a3d}
+table.board tr:hover td{background:rgba(255,46,136,.07)}
 .bthumb{width:1%}
-.bimg{width:140px;aspect-ratio:16/9;border-radius:4px;overflow:hidden;background:#000;border:2px solid #0f0c09}
-.bimg.tall{width:58px;aspect-ratio:9/16}
+.bimg{width:96px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:#111;border:1px solid var(--line)}
+.bimg.tall{width:40px;aspect-ratio:9/16;margin:0 28px}
 .bimg img{width:100%;height:100%;object-fit:cover;display:block}
-.btitle b{display:block;font-size:15px;line-height:1.3}
+.btitle b{display:block;font-size:15px;font-weight:800;line-height:1.3}
 .btitle .note{font-size:12.5px}
 .rank{color:var(--warn);font-size:16px}
 [hidden]{display:none!important}
@@ -311,18 +322,20 @@ table.board tr:hover td{background:rgba(242,193,78,.06)}
       <div class="note err" id="anErr" hidden></div>
       <section class="kpis" id="anKpis"></section>
       <section class="card">
-      <h2>Best uploads <span class="note">(all time)</span>
+      <h2>All uploads <span class="note">(stats are all time)</span>
         <span class="tabs" role="group" aria-label="Type">
-          <button class="tab" data-bt="short" aria-pressed="true">Shorts</button>
+          <button class="tab" data-bt="all" aria-pressed="true">All</button>
+          <button class="tab" data-bt="short" aria-pressed="false">Shorts</button>
           <button class="tab" data-bt="video" aria-pressed="false">Videos</button>
           <button class="tab" data-bt="live" aria-pressed="false">Lives</button>
         </span>
         <span class="tabs" role="group" aria-label="Rank by">
-          <button class="tab" data-b="subs" aria-pressed="true">Subs per 1K views</button>
+          <button class="tab" data-b="new" aria-pressed="true">Newest</button>
+          <button class="tab" data-b="subs" aria-pressed="false">Subs per 1K views</button>
           <button class="tab" data-b="views" aria-pressed="false">Views</button>
           <button class="tab" data-b="ret" aria-pressed="false">% watched</button>
           <button class="tab" data-b="stay" aria-pressed="false">Stayed</button></span></h2>
-      <div class="tablewrap"><table class="board"><thead><tr><th>#</th><th></th><th>Title</th><th>Views</th><th>Watched</th><th>Avg time</th><th>Stayed</th><th>Subs</th><th>Subs/1K</th></tr></thead><tbody id="board"></tbody></table></div>
+      <div class="tablewrap"><table class="board"><thead><tr><th>#</th><th></th><th>Title</th><th>Type</th><th>Views</th><th>Watched</th><th>Avg time</th><th>Stayed</th><th>Subs</th><th>Subs/1K</th></tr></thead><tbody id="board"></tbody></table></div>
       <div class="note">Click any row for the full breakdown. What your best ones have in common is what to make more of.</div>
     </section>
       <section class="card">
@@ -419,7 +432,7 @@ const KEY = "oreokStudio.samples.v2", VKEY = "oreokStudio.vsamples.v1", RKEY = "
 
 let tok = { access: "", exp: 0 };
 let channel = null, videos = [], an = {}, ret = store.get(RKEY, {}), daily = [], samples = store.get(KEY, []), vs = store.get(VKEY, {});
-let page = store.get("oreokStudio.page", "home"), sortBy = "new", metric = "dviews", boardBy = "subs", openId = null, lastSubs = null;
+let page = store.get("oreokStudio.page", "home"), sortBy = "new", metric = "dviews", boardBy = "new", openId = null, lastSubs = null;
 const thumbs = {};
 function thumbImg(v, cls) { const i = el("img", cls); i.alt = ""; i.loading = "lazy"; i.decoding = "async"; i.src = v.thumb || ""; i.onerror = () => { if (v.thumbLo && i.src !== v.thumbLo) i.src = v.thumbLo; }; return i; }
 
@@ -705,13 +718,15 @@ function chart(force) {
   const bars = metric.startsWith("d"), y0 = bars ? Math.min(0, ...ys) : Math.min(...ys), y1 = Math.max(...ys, y0 + 1);
   const sx = t => P + (t - x0) / Math.max(1, x1 - x0) * (W - 2 * P), sy = v => H - P - (v - y0) / Math.max(1, y1 - y0) * (H - 2 * P);
   for (let i = 0; i <= 3; i++) { const y = P + i * (H - 2 * P) / 3; svg.appendChild(sv("line", { x1: P, x2: W - P, y1: y, y2: y, stroke: "rgba(255,240,210,.08)" })); }
+  const dfs = sv("defs", {}), lgb = sv("linearGradient", { id: "vcbar", x1: 0, y1: 0, x2: 0, y2: 1 });
+  lgb.append(sv("stop", { offset: "0", "stop-color": "#ff8a3d" }), sv("stop", { offset: "1", "stop-color": "#ff2e88" })); dfs.appendChild(lgb); svg.appendChild(dfs);
   if (bars) {
     const bw = Math.max(3, (W - 2 * P) / pts.length - 4);
-    pts.forEach(p => { const y = sy(Math.max(0, p.v)), yb = sy(Math.min(0, p.v)); const r = sv("rect", { x: sx(p.t) - bw / 2, y, width: bw, height: Math.max(1, yb - y), rx: 2, fill: p.v < 0 ? "#d9452b" : "#f2c14e" }); const ti = sv("title", {}); ti.textContent = new Date(p.t).toLocaleDateString([], { month: "short", day: "numeric" }) + ": " + fmt(p.v); r.appendChild(ti); svg.appendChild(r); });
+    pts.forEach(p => { const y = sy(Math.max(0, p.v)), yb = sy(Math.min(0, p.v)); const r = sv("rect", { x: sx(p.t) - bw / 2, y, width: bw, height: Math.max(1, yb - y), rx: 2, fill: p.v < 0 ? "#8b5cff" : "url(#vcbar)" }); const ti = sv("title", {}); ti.textContent = new Date(p.t).toLocaleDateString([], { month: "short", day: "numeric" }) + ": " + fmt(p.v); r.appendChild(ti); svg.appendChild(r); });
   } else {
     const d = pts.map((p, i) => (i ? "L" : "M") + sx(p.t).toFixed(1) + " " + sy(p.v).toFixed(1)).join(" ");
-    svg.appendChild(sv("path", { d: d + ` L${sx(x1)} ${H - P} L${sx(x0)} ${H - P} Z`, fill: "rgba(109,187,60,.16)" }));
-    svg.appendChild(sv("path", { d, fill: "none", stroke: "#6dbb3c", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
+    svg.appendChild(sv("path", { d: d + ` L${sx(x1)} ${H - P} L${sx(x0)} ${H - P} Z`, fill: "rgba(255,46,136,.14)" }));
+    svg.appendChild(sv("path", { d, fill: "none", stroke: "#ff2e88", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
   }
   const lb = (txt, x, y, a) => svg.appendChild(Object.assign(sv("text", { x, y, "text-anchor": a }), { textContent: txt }));
   lb(fmt(y1), P, 13, "start"); lb(fmt(y0), P, H - 5, "start");
@@ -727,7 +742,7 @@ function renderSources(rows) {
 }
 const typeOf = v => v.live ? "live" : v.dur && v.dur <= 180 ? "short" : "video";
 const TYPE_NAME = { short: "Short", video: "Video", live: "Live" };
-let wallType = store.get("oreokStudio.wallType", "short"), boardType = "short";
+let wallType = store.get("oreokStudio.wallType", "short"), boardType = "all";
 function sorted() {
   const v = videos.filter(x => wallType === "all" || typeOf(x) === wallType);
   const keyOf = { new: x => new Date(x.publishAt || x.published).getTime(), views: x => x.views, hot: x => hourGain(x.id) ?? -1, ret: x => (an[x.id] && an[x.id].averageViewPercentage) || -1 };
@@ -911,16 +926,19 @@ function drawTimeline(r, v, res) {
   const p = r.pts, maxW = Math.max(1, ...p.map(x => x[1])), X = x => L + x * W, Y = w => B - (w / maxW) * (B - T);
   [0, .25, .5, .75, 1].forEach(f => { const y = Y(f * maxW); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255,.08)" })); const t = sv("text", { x: L - 8, y: y + 4, "text-anchor": "end" }); t.textContent = Math.round(f * maxW * 100) + "%"; svg.appendChild(t); });
   const d = p.map((q2, i) => (i ? "L" : "M") + X(q2[0]).toFixed(1) + " " + Y(q2[1]).toFixed(1)).join(" ");
-  svg.appendChild(sv("path", { d: d + ` L${X(p[p.length - 1][0])} ${B} L${X(p[0][0])} ${B} Z`, fill: "rgba(242,193,78,.10)" }));
+  svg.appendChild(sv("path", { d: d + ` L${X(p[p.length - 1][0])} ${B} L${X(p[0][0])} ${B} Z`, fill: "rgba(255,46,136,.10)" }));
   res.segs.forEach(sg => svg.appendChild(sv("line", { x1: X(p[sg.i - 1][0]), y1: Y(p[sg.i - 1][1]), x2: X(p[sg.i][0]), y2: Y(p[sg.i][1]), stroke: sg.col, "stroke-width": 4, "stroke-linecap": "round", "vector-effect": "non-scaling-stroke" })));
   res.segs.forEach(sg => svg.appendChild(sv("rect", { x: X(p[sg.i - 1][0]), y: B + 14, width: Math.max(1, X(p[sg.i][0]) - X(p[sg.i - 1][0]) + .6), height: 16, fill: sg.col })));
   const ht = sv("text", { x: L - 8, y: B + 27, "text-anchor": "end" }); ht.textContent = "swipes"; svg.appendChild(ht);
+  const used = [];
   res.moments.forEach((m, i) => {
     const x = X(p[m.i + 1][0]);
     svg.appendChild(sv("line", { x1: x, x2: x, y1: T - 8, y2: B + 30, stroke: "var(--accent)", "stroke-width": 2.5, "stroke-dasharray": "6 5", "vector-effect": "non-scaling-stroke" }));
     const lab = "-" + Math.round(m.lost * 100) + "% at " + secs(m.x * v.dur), w = lab.length * 8.6 + 14, bx = Math.min(Rr - w, Math.max(L, x - w / 2));
-    svg.appendChild(sv("rect", { x: bx, y: 2, width: w, height: 22, rx: 4, fill: "var(--accent)" }));
-    const t = sv("text", { x: bx + w / 2, y: 18, "text-anchor": "middle", class: "lbl" }); t.textContent = lab; svg.appendChild(t);
+    let row = 0; while (used.some(u => u.row === row && bx < u.x2 + 6 && bx + w > u.x1 - 6)) row++;   // stack labels that would overlap
+    used.push({ x1: bx, x2: bx + w, row });
+    svg.appendChild(sv("rect", { x: bx, y: row === 0 ? 2 : row === 1 ? T - 4 : T + 20, width: w, height: 22, rx: 4, fill: "var(--accent)", opacity: row ? .92 : 1 }));
+    const t = sv("text", { x: bx + w / 2, y: (row === 0 ? 2 : row === 1 ? T - 4 : T + 20) + 16, "text-anchor": "middle", class: "lbl" }); t.textContent = lab; svg.appendChild(t);
   });
   for (let k = 0; k <= 6; k++) { const f = k / 6, t = sv("text", { x: X(f), y: 232, "text-anchor": k === 0 ? "start" : k === 6 ? "end" : "middle" }); t.textContent = secs(f * v.dur); svg.appendChild(t); }
   const h = sv("line", { class: "playhead", y1: T - 8, y2: B + 30, stroke: "var(--warn)", "stroke-width": 3, "vector-effect": "non-scaling-stroke" }); h.dataset.x0 = L; h.dataset.w = W; h.style.display = "none"; svg.appendChild(h);
@@ -1113,25 +1131,26 @@ function renderBoard(force) {
   if (!force && sig === boardSig && tb.children.length) { videos.forEach(v => { const c = boardViews.get(v.id); if (c) c.textContent = fmt(v.views); }); return; }
   boardSig = sig; boardViews.clear();
   tb.textContent = "";
-  const rows = videos.filter(v => v.privacy !== "private" && typeOf(v) === boardType && an[v.id] && an[v.id].views >= 10).map(v => {
-    const a = an[v.id]; return { v, a, watched: a.averageViewPercentage, stay: a.engagedViews != null && a.views ? a.engagedViews / a.views : null, subs: a.views ? (a.subscribersGained || 0) / a.views * 1000 : 0 };
+  const rows = videos.filter(v => v.privacy !== "private" && (boardType === "all" || typeOf(v) === boardType)).map(v => {
+    const a = an[v.id] || {}; return { v, a, watched: a.averageViewPercentage, stay: a.engagedViews != null && a.views ? a.engagedViews / a.views : null, subs: a.views ? (a.subscribersGained || 0) / a.views * 1000 : 0 };
   });
-  const key = { subs: r => r.subs, views: r => r.v.views, ret: r => r.watched ?? -1, stay: r => r.stay ?? -1 }[boardBy];
+  const key = { new: r => new Date(r.v.publishAt || r.v.published).getTime(), subs: r => r.subs, views: r => r.v.views, ret: r => r.watched ?? -1, stay: r => r.stay ?? -1 }[boardBy];
   rows.sort((a, b) => key(b) - key(a));
   rows.forEach((r, i) => {
     const tr = el("tr"); tr.style.cursor = "pointer"; tr.addEventListener("click", () => openDetail(r.v.id));
     tr.appendChild(el("td", "mono rank", String(i + 1)));
-    const tdi = el("td", "bthumb"); const box = el("div", "bimg" + (boardType === "short" ? " tall" : "")); box.appendChild(thumbImg(r.v)); tdi.appendChild(box); tr.appendChild(tdi);
+    const tdi = el("td", "bthumb"); const box = el("div", "bimg" + (typeOf(r.v) === "short" ? " tall" : "")); box.appendChild(thumbImg(r.v)); tdi.appendChild(box); tr.appendChild(tdi);
     const tdt = el("td", "btitle"); tdt.appendChild(el("b", "", r.v.title)); tdt.appendChild(el("span", "note", new Date(r.v.publishAt || r.v.published).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) + " · " + secs(r.v.dur))); tr.appendChild(tdt);
+    const tp = el("td"); tp.appendChild(el("span", "tchip t-" + typeOf(r.v), TYPE_NAME[typeOf(r.v)])); tr.appendChild(tp);
     const vc = el("td", "mono", fmt(r.v.views)); boardViews.set(r.v.id, vc); tr.appendChild(vc);
     tr.appendChild(el("td", "mono", r.watched != null ? Math.round(r.watched) + "%" : "—"));
     tr.appendChild(el("td", "mono", r.a.averageViewDuration != null ? secs(r.a.averageViewDuration) : "—"));
     tr.appendChild(el("td", "mono", r.stay != null ? pct(r.stay) : "—"));
     tr.appendChild(el("td", "mono", r.a.subscribersGained != null ? "+" + fmt(r.a.subscribersGained) : "—"));
-    tr.appendChild(el("td", "mono", r.subs.toFixed(1)));
+    tr.appendChild(el("td", "mono", r.a.views ? r.subs.toFixed(1) : "—"));
     tb.appendChild(tr);
   });
-  if (!rows.length) { const tr = el("tr"); const td = el("td", "note", channel ? "No " + TYPE_NAME[boardType].toLowerCase() + "s with stats yet." : "Connect to see this."); td.colSpan = 9; tr.appendChild(td); tb.appendChild(tr); }
+  if (!rows.length) { const tr = el("tr"); const td = el("td", "note", channel ? "No " + (boardType === "all" ? "upload" : TYPE_NAME[boardType].toLowerCase()) + "s yet." : "Connect to see this."); td.colSpan = 10; tr.appendChild(td); tb.appendChild(tr); }
 }
 document.querySelectorAll("[data-bt]").forEach(b => b.addEventListener("click", () => { boardType = b.dataset.bt; document.querySelectorAll("[data-bt]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderBoard(); }));
 document.querySelectorAll("[data-b]").forEach(b => b.addEventListener("click", () => { boardBy = b.dataset.b; document.querySelectorAll("[data-b]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderBoard(); }));
@@ -1152,9 +1171,9 @@ setInterval(versionCheck, 60e3);
 // ---------------- app icon ----------------
 function drawIcon() {
   const c = document.createElement("canvas"); c.width = c.height = 256; const x = c.getContext("2d");
-  const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, "#6dbb3c"); g.addColorStop(1, "#3f7d22");
+  const g = x.createLinearGradient(0, 0, 256, 256); g.addColorStop(0, "#ff2e88"); g.addColorStop(1, "#ff8a3d");
   x.fillStyle = g; x.beginPath(); x.roundRect(8, 8, 240, 240, 56); x.fill();
-  x.fillStyle = "#f2c14e"; x.font = "bold 150px 'Pixelify Sans', 'Space Grotesk', system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("o", 128, 112);
+  x.fillStyle = "#fff"; x.font = "900 150px Inter, system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText("o", 128, 112);
   x.lineWidth = 14; x.lineCap = "round";
   [["#f4ead8", [[40, 190], [100, 196]]], ["#f2c14e", [[100, 196], [150, 206]]], ["#d9452b", [[150, 206], [216, 214]]]].forEach(([col, p]) => { x.strokeStyle = col; x.beginPath(); x.moveTo(...p[0]); x.lineTo(...p[1]); x.stroke(); });
   return c.toDataURL("image/png");

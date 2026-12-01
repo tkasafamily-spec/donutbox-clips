@@ -128,6 +128,7 @@ function Handle($client) {
       if ($j.clientSecret) { $script:cfg.clientSecret = ([string]$j.clientSecret).Trim(); $script:cfg.refreshToken = ''; $script:Access = '' }
       Save-Cfg; SendJson $s 200 @{ ok = $true }; return
     }
+    '/api/quit' { SendJson $s 200 @{ ok = $true }; $script:Restart = $true; return }   # installer asks an old copy to stop
     '/api/update' { $u = Check-Update; SendJson $s 200 @{ updated = $u; message = $script:UpdMsg; version = (Get-Version) }; return }
     '/api/signout' { $script:cfg.refreshToken = ''; $script:Access = ''; Save-Cfg; SendJson $s 200 @{ ok = $true }; return }
     '/api/token' {
@@ -150,7 +151,7 @@ function Handle($client) {
     '/callback' {
       if ($qs['error']) { $script:LastErr = $qs['error']; Log "google said: $($qs['error'])"; Send $s 302 'text/plain' $null ("Location: /?err=" + (Enc $qs['error']) + "`r`n"); return }
       if (-not $qs['code']) { Send $s 302 'text/plain' $null "Location: /?err=no+code+from+Google`r`n"; return }
-      if (-not $script:State -or $qs['state'] -ne $script:State) { $script:LastErr = 'state mismatch (helper restarted during sign-in)'; SendHtml $s 400 (Page 'Sign-in check failed' 'Going back to try again...'); return }
+      if (-not $script:State -or $qs['state'] -ne $script:State) { $script:LastErr = 'state mismatch (helper restarted during sign-in)'; Send $s 302 'text/plain' $null "Location: /?err=state+mismatch`r`n"; return }
       try {
         $r = Invoke-RestMethod -UseBasicParsing -TimeoutSec 20 -Method Post -Uri 'https://oauth2.googleapis.com/token' -ContentType 'application/x-www-form-urlencoded' -Body @{
           code = $qs['code']; client_id = $script:cfg.clientId; client_secret = $script:cfg.clientSecret; redirect_uri = $Redirect; grant_type = 'authorization_code'; code_verifier = $script:Verifier }
@@ -189,7 +190,7 @@ while ($true) {
   }
   if ($script:Restart) { break }
   $now = Get-Date
-  if (-not $busy -and $now -gt $nextUpd) { $nextUpd = $now.AddMinutes(30); [void](Check-Update); $now = Get-Date }
+  if (-not $busy -and $now -gt $nextUpd) { $nextUpd = $now.AddMinutes(10); [void](Check-Update); $now = Get-Date }
   if (($now - $loopAt).TotalSeconds -gt 30) { $last = $now }   # laptop was asleep: don't count that as idle
   $loopAt = $now
   if (-not $busy) {
