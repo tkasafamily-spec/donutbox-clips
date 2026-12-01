@@ -220,6 +220,15 @@ body{background:#000;font-weight:500}
 .drawer{z-index:20}
 @media (max-width:700px){.top .live span#liveTxt{display:none}.nav button{font-size:11.5px}}
 .dot.on{animation:none}
+.kpi[data-k],.kpi[data-ak]{cursor:pointer;transition:border-color .15s,transform .15s}
+.kpi[data-k]:hover,.kpi[data-ak]:hover{border-color:#3a3a46}
+.kpi.sel{border-color:transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--vc) border-box;border:2px solid transparent}
+.kpi.sel .lab{color:#fff}
+.kpi.sel:hover{border-color:transparent}
+.chartwrap{position:relative}
+.chart{height:220px}
+.chartsum{font-size:15px;font-weight:700;color:var(--mute)} .chartsum b{color:#fff;font-size:22px;font-weight:900;margin-right:6px}
+.chartwrap .tip{top:4px}
 #dPlayer{position:absolute;inset:0;display:none}
 #dPlayer iframe,#dPlayer>div{width:100%;height:100%;border:0}
 .big.playing #dPlayer{display:block} .big.playing img{visibility:hidden} .big.playing svg{pointer-events:none}
@@ -267,20 +276,22 @@ table.board tr:hover td{background:rgba(255,46,136,.07)}
       <div class="ptitle"><h1>Home</h1><span class="sub">Your channel right now</span></div>
       <section class="since" id="since" hidden aria-live="polite"><b id="sinceH">Since you last opened</b><span id="sinceRow" style="display:contents"></span><button class="x2" id="sinceX" aria-label="Hide">×</button></section>
       <section class="kpis" aria-label="Live channel numbers">
-    <div class="kpi"><div class="lab">Subscribers</div><div class="val" id="kSubs">—</div><div class="delta" id="dSubs">Waiting for YouTube</div></div>
-    <div class="kpi"><div class="lab">Total views</div><div class="val" id="kViews">—</div><div class="delta" id="dViews">Waiting for YouTube</div></div>
-    <div class="kpi"><div class="lab">Views per hour</div><div class="val" id="kVph">—</div><div class="delta" id="dVph">Needs about 10 minutes open</div></div>
-    <div class="kpi"><div class="lab">Views this week</div><div class="val" id="kWeek">—</div><div class="delta" id="dWeek">vs the week before</div></div>
-    <div class="kpi"><div class="lab">Watch time (28 days)</div><div class="val" id="kWatch">—</div><div class="delta" id="dWatch">Hours watched</div></div>
+    <div class="kpi" data-k="subs" tabindex="0" role="button"><div class="lab">Subscribers</div><div class="val" id="kSubs">—</div><div class="delta" id="dSubs">Waiting for YouTube</div></div>
+    <div class="kpi" data-k="views" tabindex="0" role="button"><div class="lab">Total views</div><div class="val" id="kViews">—</div><div class="delta" id="dViews">Waiting for YouTube</div></div>
+    <div class="kpi" data-k="vph" tabindex="0" role="button"><div class="lab">Views per hour</div><div class="val" id="kVph">—</div><div class="delta" id="dVph">Needs about 10 minutes open</div></div>
+    <div class="kpi" data-k="week" tabindex="0" role="button"><div class="lab">Views this week</div><div class="val" id="kWeek">—</div><div class="delta" id="dWeek">vs the week before</div></div>
+    <div class="kpi" data-k="watch" tabindex="0" role="button"><div class="lab">Watch time (28 days)</div><div class="val" id="kWatch">—</div><div class="delta" id="dWatch">Hours watched</div></div>
   </section>
       <div class="grid2">
     <section class="card">
-      <h2>Trend <span class="tabs" role="group" aria-label="Chart metric">
-        <button class="tab" data-m="dviews" aria-pressed="true">Daily views</button>
-        <button class="tab" data-m="dsubs" aria-pressed="false">Daily subs</button>
-        <button class="tab" data-m="subs" aria-pressed="false">Live subs</button>
-        <button class="tab" data-m="views" aria-pressed="false">Live views</button></span></h2>
-      <svg class="chart" id="chart" viewBox="0 0 600 170" preserveAspectRatio="none" role="img" aria-label="Trend chart"></svg>
+      <h2><span id="chartTitle">Views</span> <span class="tabs" role="group" aria-label="Time range" id="rangeTabs">
+        <button class="tab" data-r="live" aria-pressed="false">Live</button>
+        <button class="tab" data-r="7" aria-pressed="false">7 days</button>
+        <button class="tab" data-r="28" aria-pressed="true">28 days</button>
+        <button class="tab" data-r="90" aria-pressed="false">90 days</button>
+        <button class="tab" data-r="365" aria-pressed="false">1 year</button></span></h2>
+      <div class="chartsum" id="chartSum"></div>
+      <div class="chartwrap"><svg class="chart" id="chart" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Chart"></svg><div class="tip" id="chartTip"></div></div>
       <div class="note" id="chartNote"></div>
     </section>
     <section class="card">
@@ -322,6 +333,16 @@ table.board tr:hover td{background:rgba(255,46,136,.07)}
       <div class="ptitle"><h1>Analytics</h1><span class="sub">Last 28 days, from YouTube Analytics</span></div>
       <div class="note err" id="anErr" hidden></div>
       <section class="kpis" id="anKpis"></section>
+      <section class="card">
+        <h2><span id="anChartTitle">Views</span> <span class="tabs" role="group" aria-label="Time range" id="anRangeTabs">
+          <button class="tab" data-ar="7" aria-pressed="false">7 days</button>
+          <button class="tab" data-ar="28" aria-pressed="true">28 days</button>
+          <button class="tab" data-ar="90" aria-pressed="false">90 days</button>
+          <button class="tab" data-ar="365" aria-pressed="false">1 year</button></span></h2>
+        <div class="chartsum" id="anChartSum"></div>
+        <div class="chartwrap"><svg class="chart" id="anChart" viewBox="0 0 600 220" preserveAspectRatio="none" role="img" aria-label="Chart"></svg><div class="tip" id="anChartTip"></div></div>
+        <div class="note" id="anChartNote"></div>
+      </section>
       <section class="card">
       <h2>All uploads <span class="note">(stats are all time)</span>
         <span class="tabs" role="group" aria-label="Type">
@@ -431,7 +452,7 @@ const DATA = "https://www.googleapis.com/youtube/v3/", AN = "https://youtubeanal
 const CKEY = "oreokStudio.cache.v1", pday = (d = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Los_Angeles", year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
 const KEY = "oreokStudio.samples.v2", VKEY = "oreokStudio.vsamples.v1", RKEY = "oreokStudio.ret.v1";
 
-let tok = { access: "", exp: 0 };
+let tok = { access: "", exp: 0 }, dailyAll = [];
 let channel = null, videos = [], an = {}, ret = store.get(RKEY, {}), daily = [], samples = store.get(KEY, []), vs = store.get(VKEY, {});
 let page = store.get("oreokStudio.page", "home"), sortBy = "new", metric = "dviews", boardBy = "new", openId = null, lastSubs = null;
 const thumbs = {};
@@ -580,9 +601,10 @@ async function loadAnalytics() {
   $("anErr").hidden = !anErr || Object.keys(an).length > 0; $("anErr").textContent = anErr ? "YouTube Analytics error: " + anErr + " (Settings → Run check helps fix this.)" : "";
   const start = new Date(Date.now() - 28 * 864e5);
   try {
-    const d = await api(q(AN, { ids: "channel==MINE", startDate: pday(start), endDate: today, dimensions: "day", sort: "day", metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost" }));
-    daily = table(d);
-    for (let k = 0; k < 3 && daily.length > 14 && !(daily[daily.length - 1].views > 0); k++) daily.pop();   // drop days YouTube hasn't filled in yet
+    const d = await api(q(AN, { ids: "channel==MINE", startDate: pday(new Date(Date.now() - 366 * 864e5)), endDate: today, dimensions: "day", sort: "day", metrics: "views,estimatedMinutesWatched,subscribersGained,subscribersLost" }));
+    dailyAll = table(d);
+    for (let k = 0; k < 3 && dailyAll.length > 14 && !(dailyAll[dailyAll.length - 1].views > 0); k++) dailyAll.pop();
+    daily = dailyAll.slice(-28);
     const mins = daily.reduce((s, r) => s + (r.estimatedMinutesWatched || 0), 0);
     weekKpi(); $("kWatch").textContent = fmt(Math.round(mins / 60 * 10) / 10) + " h"; $("dWatch").textContent = fmt(Math.round(mins)) + " minutes in the last 28 days";
   } catch (e) {}
@@ -651,17 +673,18 @@ function drawLine(svg, r, big) {
 function kind(t) { t = (t || "").toLowerCase(); return /elytra|\bely/.test(t) ? "Elytra" : /netherite|\bneth/.test(t) ? "Netherite" : /spawner|skel/.test(t) ? "Spawners" : /ship/.test(t) ? "End ship" : /rare/.test(t) ? "Rare item" : /money|worth|cost/.test(t) ? "Money" : "Other"; }
 function renderKpis(cached) {
   if (!channel) return;
-  const at0 = Date.now(), s = { t: at0, subs: channel.subs, views: channel.views };
+  const vsum = videos.reduce((a, v) => a + (v.views || 0), 0);
+  const at0 = Date.now(), s = { t: at0, subs: channel.subs, views: channel.views, vsum };
   const l = samples[samples.length - 1]; if (!cached && (!l || at0 - l.t > 30e3)) { samples.push(s); samples = samples.slice(-6000); store.set(KEY, samples); }
   $("chName").textContent = channel.title + " Studio"; $("chHandle").textContent = channel.handle; $("acctNote").textContent = "Connected as " + channel.title + (channel.handle ? " (" + channel.handle + ")" : "") + ".";
   const bumpEl = (id, txt) => { const e = $(id); if (e.textContent !== txt) { const was = e.textContent; e.textContent = txt; if (was !== "—") { e.classList.remove("bump"); void e.offsetWidth; e.classList.add("bump"); } } };
   bumpEl("kSubs", fmt(s.subs)); bumpEl("kViews", fmt(s.views));
-  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const first = samples.find(x => x.t >= t0.getTime()) || s;
-  const ds = s.subs - first.subs, dv = Math.max(0, s.views - first.views);
+  const t0 = new Date(); t0.setHours(0, 0, 0, 0); const first = samples.find(x => x.t >= t0.getTime() && x.vsum) || s;
+  const ds = s.subs - first.subs, dv = Math.max(0, (s.vsum || 0) - (first.vsum || s.vsum || 0));
   $("dSubs").textContent = (ds >= 0 ? "+" : "") + fmt(ds) + " since " + (first.t > t0.getTime() + 60e3 ? new Date(first.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : "midnight"); $("dSubs").className = "delta" + (ds > 0 ? " up" : "");
   $("dViews").textContent = (dv >= 0 ? "+" : "") + fmt(dv) + (first.t > t0.getTime() + 60e3 ? " since " + new Date(first.t).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : " today"); $("dViews").className = "delta" + (dv > 0 ? " up" : "");
-  const ha = samples.find(x => x.t >= at0 - 3600e3);
-  if (ha && at0 - ha.t > 10 * 60e3) { $("kVph").textContent = fmt(Math.max(0, Math.round((s.views - ha.views) / ((at0 - ha.t) / 3600e3)))); $("dVph").textContent = "Measured over the last " + Math.round((at0 - ha.t) / 60e3) + " min"; }
+  const ha = samples.find(x => x.t >= at0 - 3600e3 && x.vsum);
+  if (ha && at0 - ha.t > 10 * 60e3 && s.vsum) { $("kVph").textContent = fmt(Math.max(0, Math.round((s.vsum - ha.vsum) / ((at0 - ha.t) / 3600e3)))); $("dVph").textContent = "Measured over the last " + Math.round((at0 - ha.t) / 60e3) + " min"; }
   if (!cached && s.subs > 0) {
     const best = store.get("oreokStudio.maxSubs", 0);
     if (s.subs > best) { if (best) notify("+" + (s.subs - best) + " subscriber" + (s.subs - best > 1 ? "s" : "") + "! You're now at " + fmt(s.subs) + (s.subs >= 500 && best < 500 ? " 🎉 500 reached!" : s.subs >= 1000 && best < 1000 ? " 🎉 1K reached!" : "")); store.set("oreokStudio.maxSubs", s.subs); }
@@ -710,37 +733,91 @@ function goals(s) {
   };
   set("g500", "b500", "e500", s.subs, 500, "subs"); set("g1k", "b1k", "e1k", s.subs, 1000, "subs"); set("g25", "b25", null, s.views, 25000, "views");
 }
-let chartSig = "";
-function chart(force) {
-  if (page !== "home") return;
-  const csig = metric + "|" + daily.length + ":" + (daily.length ? daily[daily.length - 1].views : "") + "|" + samples.length + ":" + (samples.length ? samples[samples.length - 1].t : "") + "|" + !!channel;
-  if (!force && csig === chartSig) return; chartSig = csig;
-  const svg = $("chart"); while (svg.firstChild) svg.removeChild(svg.firstChild);
-  const W = 600, H = 170, P = 20;
-  let pts;
-  if (metric === "dviews" || metric === "dsubs") pts = daily.map(r => ({ t: new Date(r.day + "T12:00").getTime(), v: metric === "dviews" ? r.views : (r.subscribersGained || 0) - (r.subscribersLost || 0) }));
-  else pts = samples.slice(-600).map(x => ({ t: x.t, v: x[metric] }));
-  if (pts.length < 2) { svg.appendChild(Object.assign(sv("text", { x: 10, y: 85 }), { textContent: channel ? "Collecting…" : "Connect to YouTube to see this." })); $("chartNote").textContent = ""; return; }
-  const xs = pts.map(p => p.t), ys = pts.map(p => p.v), x0 = Math.min(...xs), x1 = Math.max(...xs);
-  const bars = metric.startsWith("d"), y0 = bars ? Math.min(0, ...ys) : Math.min(...ys), y1 = Math.max(...ys, y0 + 1);
-  const sx = t => P + (t - x0) / Math.max(1, x1 - x0) * (W - 2 * P), sy = v => H - P - (v - y0) / Math.max(1, y1 - y0) * (H - 2 * P);
-  for (let i = 0; i <= 3; i++) { const y = P + i * (H - 2 * P) / 3; svg.appendChild(sv("line", { x1: P, x2: W - P, y1: y, y2: y, stroke: "rgba(255,240,210,.08)" })); }
-  const dfs = sv("defs", {}), lgb = sv("linearGradient", { id: "vcbar", x1: 0, y1: 0, x2: 0, y2: 1 });
+let chartSig = "", homeK = store.get("oreokStudio.homeK", "views"), range = store.get("oreokStudio.range", "28");
+const CHART = {
+  subs: { title: "Subscribers", daily: r => (r.subscribersGained || 0) - (r.subscribersLost || 0), unit: "net subscribers", live: x => x.subs, liveUnit: "subscribers" },
+  views: { title: "Views", daily: r => r.views || 0, unit: "views", live: x => x.vsum, liveUnit: "views (all uploads)" },
+  vph: { title: "Views per hour", liveOnly: true, unit: "views per hour" },
+  week: { title: "Views this week vs last week", daily: r => r.views || 0, unit: "views", fixed: 14 },
+  watch: { title: "Watch time (hours)", daily: r => (r.estimatedMinutesWatched || 0) / 60, unit: "hours watched", dec: 1 },
+  gained: { title: "Subscribers gained", daily: r => r.subscribersGained || 0, unit: "subscribers gained" },
+  avgday: { title: "Views per day", daily: r => r.views || 0, unit: "views" }
+};
+function liveRate() {
+  const pts = samples.filter(x => x.vsum), out = [];
+  for (let i = 0; i < pts.length; i++) { const a = pts.find(x => x.t >= pts[i].t - 3600e3); if (a && pts[i].t - a.t >= 10 * 60e3) out.push({ t: pts[i].t, v: Math.max(0, (pts[i].vsum - a.vsum) / ((pts[i].t - a.t) / 3600e3)) }); }
+  return out.slice(-400);
+}
+function chartData(k, rng) {
+  const c = CHART[k];
+  if (c.liveOnly || rng === "live") {
+    const pts = c.liveOnly ? liveRate() : samples.filter(x => c.live && c.live(x) != null).slice(-600).map(x => ({ t: x.t, v: c.live(x) }));
+    return { pts, bars: false, live: true, unit: c.liveOnly ? c.unit : c.liveUnit };
+  }
+  const n = c.fixed || +rng || 28, rows = dailyAll.slice(-n);
+  return { pts: rows.map(r => ({ t: new Date(r.day + "T12:00").getTime(), v: c.daily(r) })), bars: true, unit: c.unit, n };
+}
+function drawChart(svgId, sumId, tipId, k, rng, note) {
+  const c = CHART[k], svg = $(svgId); while (svg.firstChild) svg.removeChild(svg.firstChild);
+  // draw at the chart's real pixel size so text never gets stretched
+  const W = Math.round(svg.getBoundingClientRect().width) || 600, H = 220, L = 50, Rr = W - 8, T = 14, B = 192;
+  svg.setAttribute("viewBox", "0 0 " + W + " " + H);
+  const { pts, bars, live, unit } = chartData(k, rng);
+  const sumEl = $(sumId);
+  if (pts.length < 2) {
+    svg.appendChild(Object.assign(sv("text", { x: W / 2, y: 110, "text-anchor": "middle" }), { textContent: !channel ? "Connect to YouTube to see this." : live ? "Live readings build up while the app is open (one every 15 seconds)." : "Loading from YouTube Analytics…" }));
+    sumEl.textContent = ""; if (note) $(note).textContent = ""; return;
+  }
+  const ys = pts.map(p => p.v), x0 = pts[0].t, x1 = pts[pts.length - 1].t;
+  const lo = bars ? Math.min(0, ...ys) : Math.min(...ys), hi0 = Math.max(...ys), hi = hi0 > lo ? hi0 + (hi0 - lo) * .08 : lo + 1;
+  const n = pts.length, step = bars ? (Rr - L) / n : 0;
+  const X = (p, i) => bars ? L + step * (i + .5) : L + (p.t - x0) / Math.max(1, x1 - x0) * (Rr - L), Y = v => B - (v - lo) / (hi - lo) * (B - T);
+  const dfs = sv("defs", {}), lgb = sv("linearGradient", { id: svgId + "g", x1: 0, y1: 0, x2: 0, y2: 1 });
   lgb.append(sv("stop", { offset: "0", "stop-color": "#ff8a3d" }), sv("stop", { offset: "1", "stop-color": "#ff2e88" })); dfs.appendChild(lgb); svg.appendChild(dfs);
+  const fmtV = v => c.dec ? (Math.round(v * 10) / 10).toLocaleString("en-US") : fmt(Math.round(v));
+  [0, .5, 1].forEach(f => { const v = lo + (hi0 - lo) * f, y = Y(v); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255,.07)" })); svg.appendChild(Object.assign(sv("text", { x: L - 6, y: y + 4, "text-anchor": "end" }), { textContent: fmtV(v) })); });
   if (bars) {
-    const bw = Math.max(3, (W - 2 * P) / pts.length - 4);
-    pts.forEach(p => { const y = sy(Math.max(0, p.v)), yb = sy(Math.min(0, p.v)); const r = sv("rect", { x: sx(p.t) - bw / 2, y, width: bw, height: Math.max(1, yb - y), rx: 2, fill: p.v < 0 ? "#8b5cff" : "url(#vcbar)" }); const ti = sv("title", {}); ti.textContent = new Date(p.t).toLocaleDateString([], { month: "short", day: "numeric" }) + ": " + fmt(p.v); r.appendChild(ti); svg.appendChild(r); });
+    const bw = Math.max(1.2, step * .72);
+    pts.forEach((p, i) => { const y = Y(Math.max(0, p.v)), yb = Y(Math.min(0, p.v)), old = k === "week" && i < n - 7;
+      svg.appendChild(sv("rect", { x: X(p, i) - bw / 2, y, width: bw, height: Math.max(1, yb - y), rx: Math.min(3, bw / 3), fill: p.v < 0 ? "#8b5cff" : old ? "rgba(255,255,255,.22)" : "url(#" + svgId + "g)" })); });
+    if (!["week"].includes(k)) { const avg = ys.reduce((a, b) => a + b, 0) / n; svg.appendChild(sv("line", { x1: L, x2: Rr, y1: Y(avg), y2: Y(avg), stroke: "#2ee6c5", "stroke-dasharray": "4 4", "vector-effect": "non-scaling-stroke" })); }
   } else {
-    const d = pts.map((p, i) => (i ? "L" : "M") + sx(p.t).toFixed(1) + " " + sy(p.v).toFixed(1)).join(" ");
-    svg.appendChild(sv("path", { d: d + ` L${sx(x1)} ${H - P} L${sx(x0)} ${H - P} Z`, fill: "rgba(255,46,136,.14)" }));
+    const d = pts.map((p, i) => (i ? "L" : "M") + X(p, i).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
+    svg.appendChild(sv("path", { d: d + ` L${X(pts[n - 1], n - 1)} ${B} L${X(pts[0], 0)} ${B} Z`, fill: "rgba(255,46,136,.14)" }));
     svg.appendChild(sv("path", { d, fill: "none", stroke: "#ff2e88", "stroke-width": 2.5, "vector-effect": "non-scaling-stroke" }));
   }
-  const lb = (txt, x, y, a) => svg.appendChild(Object.assign(sv("text", { x, y, "text-anchor": a }), { textContent: txt }));
-  lb(fmt(y1), P, 13, "start"); lb(fmt(y0), P, H - 5, "start");
-  lb(new Date(x1).toLocaleDateString([], { month: "short", day: "numeric" }), W - P, H - 5, "end");
-  const tot = ys.reduce((a, b) => a + b, 0);
-  $("chartNote").textContent = bars ? fmt(tot) + (metric === "dviews" ? " views" : " net subscribers") + " in the last 28 days (YouTube Analytics, about a day behind)." : pts.length + " live readings since " + new Date(x0).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + ".";
+  const dl = t => new Date(t).toLocaleDateString([], live ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short" });
+  [[0, "start"], [Math.floor((n - 1) / 2), "middle"], [n - 1, "end"]].forEach(([i, a]) => svg.appendChild(Object.assign(sv("text", { x: X(pts[i], i), y: 214, "text-anchor": a }), { textContent: dl(pts[i].t) })));
+  const head = sv("line", { x1: 0, x2: 0, y1: T, y2: B, stroke: "#fff", "stroke-opacity": ".5", "vector-effect": "non-scaling-stroke" }); head.style.display = "none"; svg.appendChild(head);
+  const tip = $(tipId);
+  svg.onpointermove = e => {
+    const bx = svg.getBoundingClientRect(), fx = (e.clientX - bx.left) / bx.width * W; let bi = 0, bd = 1e9;
+    pts.forEach((p, i) => { const dd = Math.abs(X(p, i) - fx); if (dd < bd) { bd = dd; bi = i; } });
+    const p = pts[bi], x = X(p, bi); head.setAttribute("x1", x); head.setAttribute("x2", x); head.style.display = "";
+    tip.style.display = "block"; tip.style.left = Math.min(88, Math.max(12, x / W * 100)) + "%";
+    tip.textContent = new Date(p.t).toLocaleDateString([], live ? { weekday: "short", hour: "numeric", minute: "2-digit" } : { weekday: "short", day: "numeric", month: "short" }) + " · " + fmtV(p.v) + " " + unit;
+  };
+  svg.onpointerleave = () => { tip.style.display = "none"; head.style.display = "none"; };
+  // summary line above the chart
+  sumEl.textContent = "";
+  if (live) { const last = ys[ys.length - 1]; sumEl.appendChild(el("b", "", fmtV(last))); sumEl.appendChild(document.createTextNode(" " + unit + " now · " + n + " live readings")); }
+  else if (k === "week") { const a = ys.slice(-7).reduce((x, y) => x + y, 0), b2 = ys.slice(0, -7).reduce((x, y) => x + y, 0); sumEl.appendChild(el("b", "", fmt(a))); sumEl.appendChild(document.createTextNode(" views in the last 7 days vs " + fmt(b2) + " the week before (grey)")); }
+  else { const tot = ys.reduce((x, y) => x + y, 0); sumEl.appendChild(el("b", "", fmtV(tot))); sumEl.appendChild(document.createTextNode(" " + unit + " in the last " + n + " days · " + fmtV(tot / n) + " a day on average (teal line)")); }
+  if (note) $(note).textContent = live ? "Live, straight from YouTube while the app is open." : "From YouTube Analytics, which runs about 2 days behind (Studio is the same). Hover the bars for each day.";
 }
+function chart(force) {
+  if (page !== "home") return;
+  const k = homeK, rng = CHART[k].liveOnly ? "live" : CHART[k].fixed ? "fixed" : range;
+  const csig = k + rng + "|" + dailyAll.length + ":" + (dailyAll.length ? dailyAll[dailyAll.length - 1].views : "") + "|" + samples.length + "|" + !!channel;
+  if (!force && csig === chartSig) return; chartSig = csig;
+  $("chartTitle").textContent = CHART[k].title;
+  document.querySelectorAll("[data-k]").forEach(t => t.classList.toggle("sel", t.dataset.k === k));
+  document.querySelectorAll("#rangeTabs [data-r]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.r === rng); b.disabled = (CHART[k].liveOnly && b.dataset.r !== "live") || (!!CHART[k].fixed); });
+  $("rangeTabs").style.visibility = CHART[k].fixed ? "hidden" : "";
+  drawChart("chart", "chartSum", "chartTip", k, rng, "chartNote");
+}
+document.querySelectorAll("[data-k]").forEach(t => { const go2 = () => { homeK = t.dataset.k; store.set("oreokStudio.homeK", homeK); chart(true); }; t.addEventListener("click", go2); t.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go2(); } }); });
+document.querySelectorAll("#rangeTabs [data-r]").forEach(b => b.addEventListener("click", () => { range = b.dataset.r; store.set("oreokStudio.range", range); chart(true); anChart(true); }));
 const SRC = { SHORTS: "Shorts feed", YT_SEARCH: "YouTube search", SUBSCRIBER: "Subscribers", YT_CHANNEL: "Your channel page", RELATED_VIDEO: "Suggested", EXT_URL: "Other websites", NO_LINK_OTHER: "Direct / unknown", PLAYLIST: "Playlists", NOTIFICATION: "Notifications", END_SCREEN: "End screens", HASHTAGS: "Hashtags", YT_OTHER_PAGE: "Other YouTube", SOUND_PAGE: "Sound page", ANNOTATION: "Cards", CAMPAIGN_CARD: "Campaigns" };
 function renderSources(rows) {
   const box = $("sources"); box.textContent = "";
@@ -1033,7 +1110,6 @@ $("drawer").addEventListener("click", e => { if (e.target === $("drawer")) close
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeDetail(); });
 document.querySelectorAll("[data-t]").forEach(b => { b.setAttribute("aria-pressed", b.dataset.t === wallType); b.addEventListener("click", () => { wallType = b.dataset.t; store.set("oreokStudio.wallType", wallType); document.querySelectorAll("[data-t]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }); });
 document.querySelectorAll("[data-s]").forEach(b => b.addEventListener("click", () => { sortBy = b.dataset.s; document.querySelectorAll("[data-s]").forEach(x => x.setAttribute("aria-pressed", x === b)); renderWall(); }));
-document.querySelectorAll("[data-m]").forEach(b => b.addEventListener("click", () => { metric = b.dataset.m; document.querySelectorAll("[data-m]").forEach(x => x.setAttribute("aria-pressed", x === b)); chart(true); }));
 
 // ---------------- live loop ----------------
 function status(txt, cls) { $("liveTxt").textContent = txt; $("dot").className = "dot" + (cls ? " " + cls : ""); }
@@ -1048,10 +1124,10 @@ function handleErr(e) {
 }
 let permWarned = false, timer = null, anTimer = null, busy = false, busyAt = 0, slowBusy = false, lastOk = 0, nextAt = 0, sources = [];
 function interval() { const hidden = document.visibilityState === "hidden"; const u = units(); return u > 8500 ? 120e3 : hidden ? 60e3 : u > 6000 ? 30e3 : 15e3; }
-function saveCache() { store.set(CKEY, { channel, videos, an, daily, sources, ids }); }
+function saveCache() { store.set(CKEY, { channel, videos, an, daily, dailyAll, sources, ids }); }
 function loadCache() {
   const c = store.get(CKEY, null); if (!c || !c.channel) return false;
-  channel = c.channel; videos = c.videos || []; an = cleanAn(c.an || {}); daily = c.daily || []; sources = c.sources || []; ids = c.ids || [];
+  channel = c.channel; videos = c.videos || []; an = cleanAn(c.an || {}); daily = c.daily || []; dailyAll = c.dailyAll || daily; sources = c.sources || []; ids = c.ids || [];
   videos.forEach(v => prevViews[v.id] = v.views);
   renderKpis(true); renderWall(); renderPlan(); renderBoard(); renderAnKpis(); chart(); if (sources.length) renderSources(sources);
   if (daily.length) { const mins = daily.reduce((a, r) => a + (r.estimatedMinutesWatched || 0), 0); $("kWatch").textContent = fmt(Math.round(mins / 6) / 10) + " h"; $("dWatch").textContent = fmt(Math.round(mins)) + " minutes in the last 28 days"; weekKpi(); }
@@ -1152,6 +1228,7 @@ function show(p) {
   document.querySelectorAll(".page").forEach(x => x.hidden = x.dataset.page !== p);
   document.querySelectorAll(".nav button").forEach(b => { if (b.dataset.p === p) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
   if (p === "home") chart(true);
+  if (p === "analytics") anChart();
   window.scrollTo(0, 0);
 }
 document.querySelectorAll("[data-p]").forEach(b => b.addEventListener("click", () => show(b.dataset.p)));
@@ -1169,12 +1246,24 @@ function renderMini() {
   placeCards(box, cardMaps.miniWall, list);
 }
 function renderAnKpis() {
-  const box = $("anKpis"); box.textContent = ""; if (!daily.length) return;
+  const box = $("anKpis"); box.textContent = ""; if (!daily.length) { anChart(); return; }
   const sum = k => daily.reduce((a, r) => a + (r[k] || 0), 0);
   const views = sum("views"), mins = sum("estimatedMinutesWatched"), g = sum("subscribersGained"), l = sum("subscribersLost");
   [["Views", fmt(views), "last 28 days"], ["Watch time", fmt(Math.round(mins / 6) / 10) + " h", fmt(Math.round(mins)) + " minutes"], ["Subs gained", "+" + fmt(g), fmt(l) + " unsubscribed"], ["Net subs", (g - l >= 0 ? "+" : "") + fmt(g - l), views ? ((g - l) / views * 1000).toFixed(1) + " per 1K views" : ""], ["Avg per day", fmt(Math.round(views / daily.length)), "views"]]
-    .forEach(([lab, val, sub]) => { const d = el("div", "kpi"); d.append(el("div", "lab", lab), el("div", "val", val), el("div", "delta", sub)); box.appendChild(d); });
+    .forEach(([lab, val, sub], i) => { const key = ["views", "watch", "gained", "subs", "avgday"][i]; const d = el("div", "kpi" + (key === anK ? " sel" : "")); d.dataset.ak = key; d.tabIndex = 0; d.setAttribute("role", "button"); d.append(el("div", "lab", lab), el("div", "val", val), el("div", "delta", sub));
+      const pick = () => { anK = key; store.set("oreokStudio.anK", anK); box.querySelectorAll(".kpi").forEach(x => x.classList.toggle("sel", x === d)); anChart(true); };
+      d.addEventListener("click", pick); d.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }); box.appendChild(d); });
+  anChart(true);
 }
+let anK = store.get("oreokStudio.anK", "views"), anRange = store.get("oreokStudio.anRange", "28");
+function anChart() {
+  if (page !== "analytics") return;
+  $("anChartTitle").textContent = CHART[anK].title;
+  document.querySelectorAll("[data-ar]").forEach(b => b.setAttribute("aria-pressed", b.dataset.ar === anRange));
+  drawChart("anChart", "anChartSum", "anChartTip", anK, anRange, "anChartNote");
+}
+let rsT = null; window.addEventListener("resize", () => { clearTimeout(rsT); rsT = setTimeout(() => { chart(true); anChart(); }, 150); });
+document.querySelectorAll("[data-ar]").forEach(b => b.addEventListener("click", () => { anRange = b.dataset.ar; store.set("oreokStudio.anRange", anRange); anChart(); }));
 
 $("updBtn").addEventListener("click", async () => {
   $("updMsg").textContent = "Checking for updates…";
