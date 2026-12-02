@@ -512,7 +512,7 @@ textarea{background:#121212;border:1px solid #3a3a3a;color:#fff;border-radius:10
         <section class="card">
           <h2>Will you hit 1K by Dec 31?</h2>
           <div class="chartwrap"><svg class="chart tall" id="gChart" viewBox="0 0 600 400" role="img" aria-label="Subscriber goal chart"></svg></div>
-          <div class="legend"><span><i style="background:#3ea6ff"></i>Your subscribers</span><span><i style="background:#ffb84d"></i>At your current pace</span><span><i style="background:#3ddc84"></i>What you need</span></div>
+          <div class="legend" id="gLegend"></div>
           <div class="note" id="gNote"></div>
         </section>
     <section class="card goalcard">
@@ -1017,6 +1017,20 @@ function subsPerDay() {
   if (d.length >= 7) return { r: d.reduce((a, r) => a + (r.subscribersGained || 0) - (r.subscribersLost || 0), 0) / d.length, src: "last " + d.length + " days" };
   const r = rate("subs"); return r != null ? { r, src: "recent" } : null;
 }
+// every pace we can measure: last 28 days (YouTube Analytics, ~2 days behind) and the recent live pace (this app's own checks)
+function subsPaces() {
+  const out = [], sp = subsPerDay();
+  if (sp) out.push({ r: sp.r, label: sp.src === "recent" ? "recent" : "28-day", col: "#ffb84d" });
+  const ss = samples.filter(x => x.subs != null), nowS = ss[ss.length - 1];
+  if (nowS) {
+    const pick = (ago, minSpan) => { let best = null; for (const x of ss) { const span = nowS.t - x.t; if (span >= minSpan && span <= ago * 1.6 && (!best || Math.abs(span - ago) < Math.abs(nowS.t - best.t - ago))) best = x; } return best; };
+    const w = pick(7 * 864e5, 3 * 864e5), d = w || pick(864e5, 12 * 36e5);
+    if (d) { const days = (nowS.t - d.t) / 864e5; out.push({ r: (nowS.subs - d.subs) / days, label: w ? Math.round(days) + "-day" : Math.round(days * 24) + "-hour", col: "#c58cff", live: true }); }
+  }
+  if (!out.some(p => p.live) && dailyAll.length >= 7) { const d7 = dailyAll.slice(-7); out.push({ r: d7.reduce((a, r) => a + (r.subscribersGained || 0) - (r.subscribersLost || 0), 0) / 7, label: "7-day", col: "#c58cff" }); }
+  return out;
+}
+const fmtR = r => r >= 10 ? String(Math.round(r)) : r.toFixed(1);
 function goals(s) {
   const dayMs = 864e5, now = new Date(), eoy = new Date(now.getFullYear() + 1, 0, 1), left = Math.max(1, Math.ceil((eoy - now) / dayMs));
   const when = n => new Date(Date.now() + n * dayMs).toLocaleDateString([], { day: "numeric", month: "short" });
@@ -1033,15 +1047,15 @@ function goals(s) {
   else {
     const need = 1000 - s.subs, perDay = need / left;
     e.append(el("span", "", fmt(need) + " to go · " + left + " day" + (left > 1 ? "s" : "") + " left this year · you need " + (perDay >= 10 ? Math.ceil(perDay) : perDay.toFixed(1)) + " a day"));
-    if (sp && sp.r > 0) {
-      const days = Math.ceil(need / sp.r), ok = days <= left, endAt = Math.round(s.subs + sp.r * left);
-      const l2 = el("span", "gline " + (ok ? "ok" : "no"), "Getting " + sp.r.toFixed(1) + " a day (" + sp.src + "): " + (ok ? "✅ you'll hit 1K around " + when(days) : "❌ about " + fmt(endAt) + " by Dec 31 · 1K in ~" + days + " days (" + new Date(Date.now() + days * dayMs).toLocaleDateString([], { day: "numeric", month: "short", year: "numeric" }) + ")"));
-      e.append(l2);
-    } else if (sp) e.append(el("span", "gline no", "Not gaining subs right now (" + sp.src + ")"));
+    subsPaces().forEach(p => {
+      if (p.r <= 0) { e.append(el("span", "gline no", "Your " + p.label + " pace: no new subs")); return; }
+      const days = Math.ceil(need / p.r), ok = days <= left, endAt = Math.round(s.subs + p.r * left);
+      e.append(el("span", "gline " + (ok ? "ok" : "no"), "At your " + p.label + " pace (" + fmtR(p.r) + "/day): " + (ok ? "✅ 1K around " + when(days) : "❌ about " + fmt(endAt) + " by Dec 31")));
+    });
   }
   // the Goals tile on Home
   $("kGoal").textContent = s.subs >= 1000 ? "1K ✅" : fmt(s.subs) + " / 1K"; $("kGoalBar").style.width = Math.min(100, s.subs / 10) + "%";
-  if (s.subs < 1000) { const need = (1000 - s.subs) / left, ok = sp && sp.r > 0 && (1000 - s.subs) / sp.r <= left; $("dGoal").textContent = ok ? "✅ On track for Dec 31" : "Need " + (need >= 10 ? Math.ceil(need) : need.toFixed(1)) + " subs a day"; $("dGoal").className = "delta" + (ok ? " up" : ""); }
+  if (s.subs < 1000) { const need = (1000 - s.subs) / left, okP = subsPaces().filter(p => p.r > 0 && (1000 - s.subs) / p.r <= left); $("dGoal").textContent = okP.length ? "✅ On track at your " + okP[okP.length - 1].label + " pace" : "Need " + fmtR(need) + " subs a day"; $("dGoal").className = "delta" + (okP.length ? " up" : ""); }
   else { $("dGoal").textContent = "Goal reached! 🎉"; $("dGoal").className = "delta up"; }
   // views: next milestone once 25K is passed
   const steps = [25e3, 50e3, 100e3, 250e3, 500e3, 1e6, 2.5e6, 5e6, 1e7], vt = steps.find(x => x > s.views) || s.views * 2;
@@ -1669,10 +1683,15 @@ function drawGoalChart() {
   if (!channel || dailyAll.length < 7) { svg.appendChild(Object.assign(sv("text", { x: W / 2, y: H / 2, "text-anchor": "middle" }), { textContent: channel ? "Loading from YouTube Analytics…" : "Connect to see this." })); $("gNote").textContent = ""; return; }
   const day = 864e5, now = Date.now(), eoy = new Date(new Date().getFullYear() + 1, 0, 1).getTime() - 1, target = 1000;
   // subscriber history: today's count, walked back with YouTube's daily net subs
-  const hist = dailyAll.slice(-60); let cur = channel.subs; const pts = [{ t: now, v: cur }];
+  // the last ~2 days aren't in Analytics yet: use this app's own live checks for them
+  const hist = dailyAll.slice(-60), lastDay = hist.length ? new Date(hist[hist.length - 1].day + "T23:59").getTime() : now;
+  const liveS = samples.filter(x => x.subs != null && x.t > lastDay && x.t < now - 60e3);
+  const step2 = Math.max(1, Math.ceil(liveS.length / 60)), livePts = liveS.filter((x, i) => i % step2 === 0).map(x => ({ t: x.t, v: x.subs }));
+  const anchor = livePts.length ? livePts[0].v : channel.subs;
+  let cur = anchor; const pts = livePts.concat([{ t: now, v: channel.subs }]);
   for (let i = hist.length - 1; i >= 0; i--) { const r = hist[i]; pts.unshift({ t: new Date(r.day + "T12:00").getTime(), v: cur }); cur -= (r.subscribersGained || 0) - (r.subscribersLost || 0); }
-  const left0 = Math.max(1, Math.ceil((eoy - now) / day)), sp = subsPerDay(), rate = sp ? sp.r : 0, endPace = Math.round(channel.subs + rate * left0);
-  const lo0 = Math.max(0, Math.min(...pts.map(p => p.v))), hi0 = Math.max(target, endPace, channel.subs), gstep = niceMax((hi0 - lo0) / 4.5);
+  const left0 = Math.max(1, Math.ceil((eoy - now) / day)), paces = subsPaces().map(p => Object.assign({}, p, { end: Math.round(channel.subs + Math.max(0, p.r) * left0) }));
+  const lo0 = Math.max(0, Math.min(...pts.map(p => p.v))), hi0 = Math.max(target, channel.subs, ...paces.map(p => p.end)), gstep = niceMax((hi0 - lo0) / 4.5);
   const t0 = pts[0].t, t1 = eoy, vmin = Math.floor(lo0 / gstep) * gstep, vmax = vmin + gstep * Math.max(4, Math.ceil((hi0 * 1.03 - vmin) / gstep));
   const X = t => L + (t - t0) / (t1 - t0) * (Rr - L), Y = v => B - (v - vmin) / (vmax - vmin) * (B - T);
   for (let v = vmin; v <= vmax + 1e-6; v += gstep) { const y = Y(v); svg.appendChild(sv("line", { x1: L, x2: Rr, y1: y, y2: y, stroke: "rgba(255,255,255,.07)" })); svg.appendChild(Object.assign(sv("text", { x: L - 8, y: y + 4, "text-anchor": "end" }), { textContent: fmt(Math.round(v)) })); }
@@ -1684,7 +1703,7 @@ function drawGoalChart() {
   svg.appendChild(Object.assign(sv("text", { x: L, y: H - 10 }), { textContent: new Date(t0).toLocaleDateString([], { day: "numeric", month: "short" }) }));
   // needed line (green) and pace line (orange)
   svg.appendChild(sv("line", { x1: X(now), y1: Y(channel.subs), x2: X(eoy), y2: Y(target), stroke: "#3ddc84", "stroke-width": 2.5, "stroke-dasharray": "7 6" }));
-  svg.appendChild(sv("line", { x1: X(now), y1: Y(channel.subs), x2: X(eoy), y2: Y(Math.max(vmin, endPace)), stroke: "#ffb84d", "stroke-width": 2.5, "stroke-dasharray": "3 5", "stroke-linecap": "round" }));
+  paces.forEach(p => svg.appendChild(sv("line", { x1: X(now), y1: Y(channel.subs), x2: X(eoy), y2: Y(p.end), stroke: p.col, "stroke-width": 2.5, "stroke-dasharray": "3 5", "stroke-linecap": "round" })));
   // history (blue)
   const d = pts.map((p, i) => (i ? "L" : "M") + X(p.t).toFixed(1) + " " + Y(p.v).toFixed(1)).join(" ");
   svg.appendChild(sv("path", { d: d + ` L${X(now)} ${B} L${X(t0)} ${B} Z`, fill: "rgba(62,166,255,.10)" }));
@@ -1692,9 +1711,18 @@ function drawGoalChart() {
   svg.appendChild(sv("circle", { cx: X(now), cy: Y(channel.subs), r: 6, fill: "#3ea6ff", stroke: "#0f0f0f", "stroke-width": 3 }));
   // end labels
   const lab = (x, y, txt, col) => { const t = sv("text", { x, y, "text-anchor": "end" }); t.setAttribute("style", "fill:" + col + ";font-weight:900;font-size:13.5px;paint-order:stroke;stroke:#212121;stroke-width:6px;stroke-linejoin:round"); t.textContent = txt; svg.appendChild(t); };
-  lab(Rr - 4, Y(Math.max(vmin, endPace)) + (endPace >= target ? -12 : 24), "≈" + fmt(endPace) + " by Dec 31 at your pace", "#ffb84d");
-  const left = Math.max(1, Math.ceil((eoy - now) / day)), need = (target - channel.subs) / left;
-  $("gNote").textContent = channel.subs >= target ? "You did it! 🎉" : "You have " + fmt(channel.subs) + ". You need " + fmt(target - channel.subs) + " more in " + left + " days = " + (need >= 10 ? Math.ceil(need) : need.toFixed(1)) + " a day. You're getting " + rate.toFixed(1) + " a day (" + (sp ? sp.src : "recent") + "), so " + (endPace >= target ? "you'll make it ✅" : "you'd end the year around " + fmt(Math.round(endPace)) + ". You need about " + Math.max(1, Math.round(need / Math.max(.1, rate) * 10) / 10) + "× more subs a day.");
+  const used = [];
+  paces.slice().sort((a, b) => b.end - a.end).forEach(p => {
+    let y = Y(p.end) + (p.end >= target - gstep * .3 ? 22 : -12);
+    while (used.some(u => Math.abs(u - y) < 18)) y += 18;
+    used.push(y); lab(Rr - 4, Math.min(B - 4, Math.max(T + 12, y)), "≈" + fmt(p.end) + " · " + p.label + " pace", p.col);
+  });
+  const lg = $("gLegend"); lg.textContent = "";
+  [["#3ea6ff", "Your subscribers"]].concat(paces.map(p => [p.col, "Your " + p.label + " pace (" + fmtR(p.r) + "/day)"]), [["#3ddc84", "What you need"]]).forEach(([c, t]) => { const sp2 = el("span"), i2 = el("i"); i2.style.background = c; sp2.append(i2, t); lg.appendChild(sp2); });
+  const left = Math.max(1, Math.ceil((eoy - now) / day)), need = (target - channel.subs) / left, fast = paces.filter(p => p.r > 0 && p.end >= target);
+  $("gNote").textContent = channel.subs >= target ? "You did it! 🎉" : "You have " + fmt(channel.subs) + ". You need " + fmt(target - channel.subs) + " more in " + left + " days = " + fmtR(need) + " a day. " +
+    paces.map(p => "Your " + p.label + " pace is " + fmtR(p.r) + " a day" + (p.end >= target ? " → that hits 1K ✅" : " → about " + fmt(p.end) + " by Dec 31")).join(". ") + "." +
+    (fast.length && fast.length < paces.length ? " Keep up your " + fast[0].label + " pace and you make it!" : "") + " These are just your numbers carried forward; one Short going viral changes everything.";
 }
 
 // ---------------- AI: Claude chat window (runs on your Claude account) ----------------
